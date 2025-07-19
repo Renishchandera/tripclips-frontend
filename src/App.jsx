@@ -2,7 +2,8 @@ import './App.css'
 import Topbar from './components/Topbar';
 import Sidebar from './components/SideBar';
 import { Button } from '@/components/ui/button';
-import MainContent from './components/MainContent';
+import MainContentStyles from './css/MainContentStyles.module.css';
+import { Outlet } from 'react-router';
 
 function App() {
 
@@ -12,7 +13,12 @@ function App() {
       <div className="tcd-app bg-background text-primary">
         <Topbar />
         <Sidebar />
-        <MainContent/>
+        <section className={`flex flex-row justify-around flex-wrap ${MainContentStyles["tcdAppMainContent"]} overflow-x-hidden overflow-y-auto'`}>
+          {
+            <Outlet />
+          }
+        </section>
+
       </div>
     </>
   )
