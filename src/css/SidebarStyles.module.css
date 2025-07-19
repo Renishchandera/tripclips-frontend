@@ -1,0 +1,7 @@
+.tcdAppSidebar
+{
+    width: var(--tcd-app-sidebar-width);
+    top: var(--tcd-app-topbar-height);
+    touch-action: pan-y;/* Allows vertical scrolling; disables horizontal scroll. */
+    overscroll-behavior: contain; /*Prevented scroll from "leaking"(scroll bubbling) to the main page when sidebar hit top or bottom. */
+}

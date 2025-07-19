@@ -1,0 +1,6 @@
+.tcdAppMainContent
+{
+    margin-top: var(--tcd-app-topbar-height);
+    margin-left: var(--tcd-app-sidebar-width);
+    touch-action: pan-y;
+}
