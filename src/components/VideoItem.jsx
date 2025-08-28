@@ -1,34 +1,54 @@
-import {DotIcon, MapPin} from 'lucide-react';
-import { useCallback } from 'react';
+import { DotIcon, MapPin } from "lucide-react";
 import { NavLink, Link } from "react-router";
 
+export default function VideoItem({ videoItemData }) {
+  const snippet = videoItemData?.items?.snippet;
+  const stats = videoItemData?.items?.statistics;
 
-export default function VideoItem({videoItemData,...props}) {
-    return (
-        <>
-            <Link to={"/video/" + videoItemData?.items.id}>
-            <div className={`w-80 m-1 p-1 hover:bg-muted-foreground text-primary`} >
-                <img className="border rounded-sm" src={videoItemData?.items.snippet.thumbnails.maxres.url} alt="Video thumbnail" />
-                <div className="video-info">
-                    <h4 className='leading-6 line-clamp-2 text-link-blue'>{videoItemData?.items.snippet.title}</h4>
-                   
-                        <NavLink to={'/trail/' + videoItemData?.items.snippet.channelId}>
-                         <div className="flex flex-row justify-start items-center">
-                        <img className="w-8 h-8 border rounded-full mr-1" src={videoItemData?.items.snippet.thumbnails.default.url} alt="trail image" />
-                         • 
-                        <p className='ml-1'>{videoItemData?.items.channelTitle}</p>
-                        </div>
-                        </NavLink>
-                
-                    <div className="flex flex-row justify-start items-center text-chart-2">
-                        <span className='mx-1'><MapPin size={14}/></span>
+  return (
+    <Link to={"/video/" + videoItemData?.items.id}>
+      <div className="group rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 bg-card border border-border">
+        
+        {/* Thumbnail */}
+        <div className="relative w-full aspect-video overflow-hidden">
+          <img
+            src={snippet?.thumbnails?.maxres?.url}
+            alt={snippet?.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        </div>
 
-                        {true && <span className='mx-1'>{"locationTag"}</span>}
-                    </div>
-                    <p>{videoItemData?.items.statistics.viewCount} Views {<DotIcon/>} {"timeAgo"} Ago</p>
-                </div>
+        {/* Video Info */}
+        <div className="p-3 space-y-2">
+          {/* Title */}
+          <h4 className="text-sm md:text-base font-semibold line-clamp-2 group-hover:text-primary transition-colors">
+            {snippet?.title}
+          </h4>
+
+          {/* Channel Info */}
+          <NavLink to={"/trail/" + snippet?.channelId}>
+            <div className="flex items-center mt-2 text-sm text-muted-foreground hover:text-primary transition-colors">
+              <img
+                className="w-8 h-8 border rounded-full mr-2 object-cover"
+                src={snippet?.thumbnails?.default?.url}
+                alt="channel"
+              />
+              <span>{videoItemData?.items.channelTitle}</span>
             </div>
-            </Link>
-        </>
-    )
+          </NavLink>
+
+          {/* Meta Data */}
+          <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground mt-1">
+            <div className="flex items-center gap-1">
+              <MapPin size={12} />
+              <span>{"LocationTag"}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              {stats?.viewCount} views <DotIcon size={12} /> {"timeAgo"} ago
+            </div>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
 }

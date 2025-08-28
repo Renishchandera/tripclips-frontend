@@ -1,33 +1,31 @@
-// thumbnail small, title, timeago, location
+// src/components/SuggestedVideoInfo.jsx
+import { NavLink } from "react-router";
 
+export default function SuggestedVideoInfo() {
+  // keep this minimal and purely presentational so backend integration is unchanged
+  return (
+    <NavLink className="flex gap-3 items-start hover:bg-muted/40 p-2 rounded-md transition" to="#">
+      <div className="w-32 h-18 flex-shrink-0 overflow-hidden rounded-md bg-black">
+        <img
+          src="https://i.ytimg.com/vi/dTsAQuIiuV0/hq720.jpg"
+          alt="thumbnail"
+          className="w-full h-full object-cover"
+          loading="lazy"
+        />
+      </div>
 
-export default function()
-{
-    return(
-        <section className="flex flex-row justify-between items-center p-1">
-            <div className="w-3/8 mx-1">
-                <img className="rounded-sm " src="https://i.ytimg.com/vi/dTsAQuIiuV0/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDRY3wZyR_AlvaAItFUXVHHufZSZQ" alt="" />
-            </div>
-            <div className="w-5/8">
-                <div>
-                    <p>
-                        This is the Suggested Video Title.
-                    </p>
-                </div>
-                <div>
-                    <span>
-                        video channel name
-                    </span>
-                </div>
-                <div>
-                    <span>
-                        {30000} views
-                    </span>
-                    <span>
-                        {2} days ago
-                    </span>
-                </div>
-            </div>
-        </section>
-    );
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium line-clamp-2 truncate">
+          This is the Suggested Video Title — concise and clickable.
+        </p>
+        <div className="text-xs text-muted-foreground mt-1">
+          <span>Video channel name</span>
+          <span className="mx-2">•</span>
+          <span>30k views</span>
+          <span className="mx-2">•</span>
+          <span>2 days</span>
+        </div>
+      </div>
+    </NavLink>
+  );
 }

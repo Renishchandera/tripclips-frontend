@@ -6,28 +6,30 @@ import {
 } from "@/components/ui/accordion";
 
 export default function VideoDescription() {
-    const videoDescriptionData = {
-        description: `
-        This is the Long Description of Video.This is the Long Description of Video.This is the Long Description of Video.This is the Long Description of Video.This is the Long Description of Video.
-        This is the Long Description of Video.This is the Long Description of Video.This is the Long Description of Video.
-        This is the Long Description of Video.This is the Long Description of Video.
+  const videoDescriptionData = {
+    description: `
+This is the long description of the video. It can include multiple lines, 
+details about the trail, travel tips, links, or hashtags. Keep it readable 
+and structured for the viewer. 
 
+This is the long description of the video. It can include multiple lines, 
+details about the trail, travel tips, links, or hashtags. Keep it readable 
+and structured for the viewer.
+    `
+  };
 
-        \n\n
-        This is the Long Description of Video.This is the Long Description of Video.This is the Long Description of Video.This is the Long Description of Video.
-
-        `
-    }
-    return (
-        <section className="overflow-y-auto overflowx-hidden bg-slate-300">
-            <Accordion type="single" collapsible>
-                <AccordionItem value="item-1">
-                    <AccordionTrigger>Description</AccordionTrigger>
-                    <AccordionContent>
-                       {videoDescriptionData.description}
-                    </AccordionContent>
-                </AccordionItem>
-            </Accordion>
-        </section>
-    );
+  return (
+    <section className="bg-card rounded-xl shadow-inner p-4">
+      <Accordion type="single" collapsible>
+        <AccordionItem value="item-1">
+          <AccordionTrigger className="text-lg font-semibold">
+            Description
+          </AccordionTrigger>
+          <AccordionContent className="text-sm text-muted-foreground whitespace-pre-wrap">
+            {videoDescriptionData.description}
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </section>
+  );
 }

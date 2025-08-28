@@ -1,8 +1,7 @@
-// src/components/SignUp.jsx
 import { useState } from "react";
 
 export default function SignUp() {
-  const [name, setName] = useState("");
+  const [username, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -24,18 +23,14 @@ export default function SignUp() {
       const res = await fetch(`${API}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ username, email, password }),
       });
 
       const data = await res.json();
-
       if (!res.ok) throw new Error(data.message || "Sign up failed");
 
-      // Store JWT or just redirect depending on backend flow
       localStorage.setItem("token", data.token);
-
-      alert("Account created successfully 🎉");
-      window.location.href = "/dashboard"; // Redirect after signup
+      window.location.href = "/";
     } catch (err) {
       setError(err.message);
     } finally {
@@ -44,92 +39,126 @@ export default function SignUp() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="bg-white shadow-lg rounded-2xl w-full max-w-md p-8">
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-          TripClips - Create Account
-        </h2>
-        {error && (
-          <p className="text-red-500 text-sm text-center mb-4">{error}</p>
-        )}
-        <form onSubmit={handleSignUp} className="space-y-4">
-          {/* Name */}
-          <div>
-            <label className="block text-gray-600 text-sm font-medium mb-1">
-              Name
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              placeholder="John Doe"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+    <div className="flex min-h-screen bg-background">
+      {/* Left Side (Image / Storytelling) */}
+      <div className="hidden lg:flex w-1/2 relative items-center justify-center overflow-hidden">
+        <img
+          src="/signup-bg.jpg"
+          alt="Travel Signup Background"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/40 dark:bg-black/50"></div>
+        <div className="relative z-10 text-center text-white px-8">
+          <h1 className="text-4xl font-extrabold drop-shadow-lg">
+            Start Your Journey 🌍
+          </h1>
+          <p className="mt-4 text-lg opacity-90">
+            Create an account and begin sharing your travel stories with the world.
+          </p>
+        </div>
+      </div>
 
-          {/* Email */}
-          <div>
-            <label className="block text-gray-600 text-sm font-medium mb-1">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              placeholder="you@example.com"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+      {/* Right Side (Form) */}
+      <div className="flex w-full lg:w-1/2 items-center justify-center p-8 bg-card dark:bg-card/95">
+        <div className="w-full max-w-md animate-fadeIn">
+          <h2 className="text-3xl font-bold text-center text-primary mb-2">
+            Create Your Account
+          </h2>
+          <p className="text-center text-muted-foreground mb-6">
+            Join TripClips and be part of a community of explorers
+          </p>
 
-          {/* Password */}
-          <div>
-            <label className="block text-gray-600 text-sm font-medium mb-1">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              placeholder="********"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+          {error && (
+            <p className="text-red-500 text-sm text-center mb-4 animate-shake">
+              {error}
+            </p>
+          )}
 
-          {/* Confirm Password */}
-          <div>
-            <label className="block text-gray-600 text-sm font-medium mb-1">
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              placeholder="********"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+          <form onSubmit={handleSignUp} className="space-y-5">
+            {/* Username */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-1">
+                Username
+              </label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setName(e.target.value)}
+                required
+                placeholder="John Doe"
+                name="username"
+                className="w-full px-4 py-2 rounded-lg border border-input bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+              />
+            </div>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-semibold transition duration-200 disabled:opacity-50"
-          >
-            {loading ? "Signing up..." : "Sign Up"}
-          </button>
-        </form>
+            {/* Email */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-1">
+                Email
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="you@example.com"
+                name="email"
+                className="w-full px-4 py-2 rounded-lg border border-input bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+              />
+            </div>
 
-        {/* Extra links */}
-        <p className="text-sm text-gray-500 mt-4 text-center">
-          Already have an account?{" "}
-          <a href="/login" className="text-blue-600 hover:underline">
-            Log in
-          </a>
-        </p>
+            {/* Password */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-1">
+                Password
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                placeholder="********"
+                name="password"
+                className="w-full px-4 py-2 rounded-lg border border-input bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+              />
+            </div>
+
+            {/* Confirm Password */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-1">
+                Confirm Password
+              </label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                placeholder="********"
+                className="w-full px-4 py-2 rounded-lg border border-input bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+              />
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2 rounded-lg bg-primary text-primary-foreground font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition disabled:opacity-50"
+            >
+              {loading ? "Signing up..." : "Sign Up"}
+            </button>
+          </form>
+
+          {/* Extra links */}
+          <p className="text-sm text-muted-foreground mt-6 text-center">
+            Already have an account?{" "}
+            <a
+              href="/login"
+              className="text-link-blue font-medium hover:underline hover:text-primary"
+            >
+              Log in
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -1,20 +1,34 @@
-import {Earth} from 'lucide-react';
+import {
+  Earth, Search, X, Save, UserPlus, Rss, Podcast,
+  CalendarHeart, LucideGalleryHorizontalEnd, Settings,
+  User, GalleryThumbnails
+} from 'lucide-react';
 
+const icons = {
+  Earth,
+  Search,
+  X,
+  Save,
+  UserPlus,
+  Rss,
+  Podcast,
+  CalendarHeart,
+  LucideGalleryHorizontalEnd,
+  Settings,
+  User,
+  GalleryThumbnails
+};
 
-export default function({navigationName,path, iconName, ...props})
-{
-    return (
-        <section className="bg-background text-primary my-1 py-1 border rounded-1"  {...props} >
-            <a href={`${path}`} className='flex flex-row items-center justify-start hover:bg-primary-foreground p-1'>
-            {/* Icon */}
-            
-            <Earth size={24} className='mr-6 ml-1'/>
+export default function NavButton({ navigationName, path, iconName }) {
+  const Icon = icons[iconName] || Earth;
 
-            {/* Navigation Name */}
-                <span className='text-md'>
-                    {navigationName}
-                </span>
-            </a>
-        </section>
-    );
+  return (
+    <a
+      href={path}
+      className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-foreground hover:bg-muted transition-colors"
+    >
+      <Icon size={20} className="text-muted-foreground" />
+      {navigationName && <span>{navigationName}</span>}
+    </a>
+  );
 }

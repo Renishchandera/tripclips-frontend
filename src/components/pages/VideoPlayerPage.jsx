@@ -4,21 +4,49 @@ import VideoInfo from "../VideoInfo";
 import VideoPlayer from "../VideoPlayer";
 import { useLoaderData } from "react-router";
 
-export default function VideoPlayerPage()
-{
-    return(
-        <>
-        <section className={`flex flex-col items-center justify-start w-full h-full p-1`}>
-            <h1>This Is Video Player Path </h1>
-            <VideoPlayer url={null}/>
-            <VideoInfo/>
-            <section className="w-full flex flex-row justify-between items-start">
-                <VideoComments/>
-                <SuggestedVideos/>
-            </section>
+export default function VideoPlayerPage() {
+  const data = useLoaderData?.() || {};
+  const videoUrl = data?.videoUrl ?? null;
 
-        </section>
+  return (
+    <main className="w-full h-full overflow-y-auto px-4 py-6">
+      {/* Top Heading */}
+      <header className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
+          Watch & Explore
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Travel vlogs, bite-sized clips and trails curated for explorers.
+        </p>
+      </header>
 
-        </>
-    );
+      {/* Video Player */}
+      <div className="w-full rounded-xl overflow-hidden shadow-lg bg-black mb-6">
+        <VideoPlayer url={videoUrl} />
+      </div>
+
+      {/* Video Info + Description */}
+      <div className="mb-6 space-y-4">
+        <VideoInfo />
+      </div>
+
+      {/* Comments + Suggested Videos */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Comments */}
+        <div className="lg:col-span-2 space-y-4">
+          <VideoComments />
+        </div>
+
+        {/* Suggested Videos */}
+        <aside className="lg:col-span-1">
+          <div className="sticky top-24 space-y-4">
+            <div className="bg-card rounded-xl p-4 shadow">
+              <h2 className="text-lg font-semibold mb-3">Up next</h2>
+              <SuggestedVideos />
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
 }

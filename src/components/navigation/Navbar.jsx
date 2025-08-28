@@ -1,21 +1,24 @@
 import React from "react";
+import NavButton from "./NavButton";
 
-export default function Navbar({children, navButtons,navbarName, vertical = true, ...props})
-{   console.log(children);
-    return(
-     
-        <>
-       <section className="w-full my-1 px-2 py-2 bg-slate-100 border-2 rounded-sm border-primary">
-         <section className="text-primary">
-            {navbarName && navbarName}
-        </section>
-        <section className={`flex flex-${vertical ? "col" : "row"} `}>
-            {/* iterate and render all navButtons */}
-            {React.Children.map(children, (child) => {
-                return <div>{child}</div>
-            })}
-        </section>
-       </section>
-        </>
-    );
+export default function Navbar({ navButtons, navbarName, vertical = true }) {
+  return (
+    <section className="w-full my-2 px-3 py-2 bg-background border rounded-md border-border shadow-sm">
+      {navbarName && (
+        <h3 className="text-sm font-semibold text-muted-foreground mb-2 tracking-wide">
+          {navbarName}
+        </h3>
+      )}
+      <div className={`flex ${vertical ? "flex-col gap-1" : "flex-row gap-3 flex-wrap"}`}>
+        {navButtons.map((btnInfo, i) => (
+          <NavButton
+            key={i}
+            navigationName={btnInfo.navigationName}
+            iconName={btnInfo.iconName}
+            path={btnInfo.path}
+          />
+        ))}
+      </div>
+    </section>
+  );
 }

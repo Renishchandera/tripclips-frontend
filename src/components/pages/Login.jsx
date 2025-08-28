@@ -1,13 +1,16 @@
-// src/components/Login.jsx
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, SetShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -22,15 +25,10 @@ export default function Login() {
       });
 
       const data = await res.json();
-
       if (!res.ok) throw new Error(data.message || "Login failed");
 
-      // Save JWT token (localStorage or cookies)
       localStorage.setItem("token", data.token);
-
-      alert("Login successful 🚀");
-      // redirect to dashboard / homepage
-      window.location.href = "/dashboard";
+      navigate("/");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -39,62 +37,108 @@ export default function Login() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="bg-white shadow-lg rounded-2xl w-full max-w-md p-8">
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-          TripClips - Login
-        </h2>
-        {error && (
-          <p className="text-red-500 text-sm text-center mb-4">{error}</p>
-        )}
-        <form onSubmit={handleLogin} className="space-y-4">
-          {/* Email */}
-          <div>
-            <label className="block text-gray-600 text-sm font-medium mb-1">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              placeholder="you@example.com"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+    <div className="flex min-h-screen bg-background">
+      {/* Left Side (Image / Video Background) */}
+      <div className="hidden lg:flex w-1/2 relative items-center justify-center overflow-hidden">
+        <img
+          src="/travel-bg.jpg"
+          alt="Travel Background"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/40 dark:bg-black/50"></div>
+        <div className="relative z-10 text-center text-white px-8">
+          <h1 className="text-4xl font-extrabold drop-shadow-lg">
+            Share Your Travel Stories ✈️
+          </h1>
+          <p className="mt-4 text-lg opacity-90">
+            Join TripClips and explore the world through travel vlogs & clips.
+          </p>
+        </div>
+      </div>
 
-          {/* Password */}
-          <div>
-            <label className="block text-gray-600 text-sm font-medium mb-1">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              placeholder="********"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+      {/* Right Side (Form) */}
+      <div className="flex w-full lg:w-1/2 items-center justify-center p-8 bg-card dark:bg-card/95">
+        <div className="w-full max-w-md animate-fadeIn">
+          <h2 className="text-3xl font-bold text-center text-primary mb-2">
+            Welcome Back
+          </h2>
+          <p className="text-center text-muted-foreground mb-6">
+            Log in to continue your journey
+          </p>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold transition duration-200 disabled:opacity-50"
-          >
-            {loading ? "Logging in..." : "Login"}
-          </button>
-        </form>
+          {error && (
+            <p className="text-red-500 text-sm text-center mb-4 animate-shake">
+              {error}
+            </p>
+          )}
 
-        {/* Extra links */}
-        <p className="text-sm text-gray-500 mt-4 text-center">
-          Don’t have an account?{" "}
-          <a href="/register" className="text-blue-600 hover:underline">
-            Sign up
-          </a>
-        </p>
+          <form onSubmit={handleLogin} className="space-y-5">
+            {/* Email */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-1">
+                Email
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="you@example.com"
+                className="w-full px-4 py-2 rounded-lg border border-input bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-1">
+                Password
+              </label>
+              <div className="flex items-center rounded-lg border border-input bg-background/70 pr-2 focus-within:ring-2 focus-within:ring-primary">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  placeholder="********"
+                  className="px-4 py-2 w-full rounded-lg bg-transparent text-foreground focus:outline-none"
+                />
+                {showPassword ? (
+                  <Eye
+                    size={22}
+                    className="cursor-pointer text-muted-foreground hover:text-primary transition"
+                    onClick={() => SetShowPassword(false)}
+                  />
+                ) : (
+                  <EyeOff
+                    size={22}
+                    className="cursor-pointer text-muted-foreground hover:text-primary transition"
+                    onClick={() => SetShowPassword(true)}
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2 rounded-lg bg-primary text-primary-foreground font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition disabled:opacity-50"
+            >
+              {loading ? "Logging in..." : "Login"}
+            </button>
+          </form>
+
+          {/* Extra links */}
+          <p className="text-sm text-muted-foreground mt-6 text-center">
+            Don’t have an account?{" "}
+            <a
+              href="/register"
+              className="text-link-blue font-medium hover:underline hover:text-primary"
+            >
+              Sign up
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   );
