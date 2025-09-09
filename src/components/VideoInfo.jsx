@@ -10,7 +10,7 @@ import { NavLink } from "react-router";
 import { Button } from "./ui/button";
 import VideoDescription from "./VideoDescription";
 
-export default function VideoInfo({ videoInfo: incoming, ...props }) {
+export default function VideoInfo({ video, ...props }) {
   // keep existing static fallback so logic remains the same as your original
   const videoInfo =
     incoming ??

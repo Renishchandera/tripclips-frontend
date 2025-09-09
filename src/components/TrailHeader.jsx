@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { MapPin, UserPlus, Edit3 } from "lucide-react";
-
+import { Link } from "react-router";
 export default function TrailHeader({ trailData, isCurrentUser = false }) {
   trailData = trailData || {
     bannerUrl: "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=1400&q=80",
@@ -96,6 +96,11 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
                 <UserPlus size={18} /> Subscribe
               </Button>
             </div>
+          )}
+          {isCurrentUser && (
+            <Button asChild className="bg-primary text-primary-foreground hover:brightness-105 mt-4">
+              <Link to="/upload">Upload New Video</Link>
+            </Button>
           )}
         </div>
       </div>

@@ -4,13 +4,14 @@ import { Settings, UserPlus } from "lucide-react";
 const navButtons1 = [
   { navigationName: "Explore", iconName: "Earth", path: "/" },
   { navigationName: "Subscriptions", iconName: "CalendarHeart", path: "/subscriptions" },
-  { navigationName: "Saved Videos", iconName: "LucideGalleryHorizontalEnd", path: "/saved" },
+  { navigationName: "View Places", iconName: "GalleryThumbnails", path: "/" },
+
 ];
 
 const navButtons2 = [
   { navigationName: "Your Trail", iconName: "User", path: "/my-trail" },
   { navigationName: "Itineraries", iconName: "CalendarHeart", path: "/iteneraries" },
-  { navigationName: "View Places", iconName: "GalleryThumbnails", path: "/" },
+  { navigationName: "Saved Videos", iconName: "LucideGalleryHorizontalEnd", path: "/saved" },
 ];
 
 export default function Sidebar() {

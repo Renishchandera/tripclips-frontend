@@ -2,11 +2,20 @@ import SuggestedVideos from "../SuggestedVideos";
 import VideoComments from "../VideoComments";
 import VideoInfo from "../VideoInfo";
 import VideoPlayer from "../VideoPlayer";
-import { useLoaderData } from "react-router";
+import { useLoaderData, useParams } from "react-router";
 
 export default function VideoPlayerPage() {
-  const data = useLoaderData?.() || {};
-  const videoUrl = data?.videoUrl ?? null;
+  // Loader should return the video document { _id, title, description, videoUrl, uploadedBy, ... }
+  //const video = useLoaderData(); 
+  const video = useLoaderData();
+  console.log(video);
+  if (!video) {
+    return (
+      <main className="w-full h-full flex items-center justify-center">
+        <p className="text-muted-foreground">Video not found.</p>
+      </main>
+    );
+  }
 
   return (
     <main className="w-full h-full overflow-y-auto px-4 py-6">
@@ -22,19 +31,19 @@ export default function VideoPlayerPage() {
 
       {/* Video Player */}
       <div className="w-full rounded-xl overflow-hidden shadow-lg bg-black mb-6">
-        <VideoPlayer url={videoUrl} />
+        <VideoPlayer url={video.videoUrl} />
       </div>
 
       {/* Video Info + Description */}
       <div className="mb-6 space-y-4">
-        <VideoInfo />
+        <VideoInfo video={video} />
       </div>
 
       {/* Comments + Suggested Videos */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Comments */}
         <div className="lg:col-span-2 space-y-4">
-          <VideoComments />
+          <VideoComments videoId={video._id} />
         </div>
 
         {/* Suggested Videos */}
@@ -42,7 +51,7 @@ export default function VideoPlayerPage() {
           <div className="sticky top-24 space-y-4">
             <div className="bg-card rounded-xl p-4 shadow">
               <h2 className="text-lg font-semibold mb-3">Up next</h2>
-              <SuggestedVideos />
+              <SuggestedVideos currentVideoId={video._id} />
             </div>
           </div>
         </aside>

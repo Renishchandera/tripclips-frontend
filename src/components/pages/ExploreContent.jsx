@@ -1,12 +1,10 @@
-import { useLoaderData, useNavigation } from "react-router";
-import { useState } from "react";
+// src/components/pages/ExploreContent.jsx
+import { useEffect, useState } from "react";
 import VideoItem from "../VideoItem";
 import { Button } from "../ui/button";
+import api from "../utils/axiosInstance";
+import { useSearchParams } from "react-router";
 
-export default function ExploreContent() {
-  const data = useLoaderData();
-  const navigation = useNavigation();
-  const isLoading = navigation.state === "loading";
 
   const categories = [
     "All",
@@ -21,47 +19,66 @@ export default function ExploreContent() {
     "Luxury",
     "Budget",
   ];
+
+
+  
+export default function ExploreContent() {
+
   const [activeCategory, setActiveCategory] = useState("All");
+  const [videos, setVideos] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(false);
 
-  const filteredData =
-    activeCategory === "All"
-      ? data?.data
-      : data?.data?.filter((item) =>
-          item?.items?.snippet?.tags?.includes(activeCategory)
-        );
 
-  const sampleItems = [
-    {
-      items: {
-        id: "sample1",
-        snippet: {
-          title: "Exploring the Streets of Tokyo 🌆",
-          channelId: "trail123",
-          channelTitle: "TravelWithAlex",
-          thumbnails: {
-            maxres: { url: "https://i.ytimg.com/vi/dTsAQuIiuV0/hq720.jpg" },
-            default: { url: "https://randomuser.me/api/portraits/men/32.jpg" },
-          },
+  const [searchParams] = useSearchParams();
+  const q = searchParams.get("q");
+
+  const fetchVideos = async (reset = false) => {
+    if (loading || (page > totalPages && !reset)) return;
+    setLoading(true);
+
+    try {
+      const res = await api.get("/videos", {
+        params: {
+          category: activeCategory,
+          page: reset ? 1 : page,
+          limit: 12,
+          q,
         },
-        statistics: { viewCount: "20300" },
-      },
-    },
-    {
-      items: {
-        id: "sample2",
-        snippet: {
-          title: "Hiking the Alps 🏔️",
-          channelId: "trail456",
-          channelTitle: "Mountain Explorer",
-          thumbnails: {
-            maxres: { url: "https://i.ytimg.com/vi/E6EgT2x8xHc/hq720.jpg" },
-            default: { url: "https://randomuser.me/api/portraits/women/44.jpg" },
-          },
-        },
-        statistics: { viewCount: "58210" },
-      },
-    },
-  ];
+      });
+
+      setVideos((prev) =>
+        reset ? res.data.items : [...prev, ...res.data.items]
+      );
+      setTotalPages(res.data.totalPages);
+      if (reset) setPage(2);
+      else setPage((prev) => prev + 1);
+    } catch (err) {
+      console.error("Error fetching videos:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch when category changes
+  useEffect(() => {
+    fetchVideos(true);
+  }, [activeCategory]);
+
+  // Infinite scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + document.documentElement.scrollTop + 200 >=
+        document.documentElement.scrollHeight
+      ) {
+        fetchVideos();
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [page, totalPages, loading]);
 
   return (
     <section className="w-full h-full overflow-y-auto px-4 py-6">
@@ -76,36 +93,31 @@ export default function ExploreContent() {
             key={cat}
             variant={activeCategory === cat ? "default" : "outline"}
             className="rounded-full px-4 py-1 text-sm whitespace-nowrap"
-            onClick={() => setActiveCategory(cat)}
+            onClick={() => {
+              setActiveCategory(cat);
+              setPage(1);
+            }}
           >
             {cat}
           </Button>
         ))}
       </div>
 
-      {/* Loading Skeleton */}
-      {isLoading && (
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {[...Array(8)].map((_, i) => (
+      {/* Grid */}
+      <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {videos.map((item, i) => (
+          <VideoItem key={item._id || i} video={item} />
+        ))}
+
+        {/* Loading skeleton */}
+        {loading &&
+          [...Array(6)].map((_, i) => (
             <div
               key={i}
               className="animate-pulse bg-muted-foreground h-52 rounded-lg"
             ></div>
           ))}
-        </div>
-      )}
-
-      {/* Grid of videos */}
-      {!isLoading && (
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {sampleItems.map((item, i) => (
-            <VideoItem key={`sample-${i}`} videoItemData={item} />
-          ))}
-          {filteredData?.slice(0, 10).map((item, i) => (
-            <VideoItem key={i} videoItemData={item} />
-          ))}
-        </div>
-      )}
+      </div>
     </section>
   );
 }

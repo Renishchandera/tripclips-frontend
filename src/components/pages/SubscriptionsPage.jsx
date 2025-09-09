@@ -6,16 +6,16 @@ import { Button } from "../ui/button";
 export default function SubscriptionsPage({ loaderData }) {
   // dummy subscription trails
   const subscribedTrails = loaderData?.trails || [
-    { id: "trail1", name: "TravelWithAlex", avatar: "https://randomuser.me/api/portraits/men/32.jpg", followers: 12400 },
-    { id: "trail2", name: "Mountain Explorer", avatar: "https://randomuser.me/api/portraits/women/44.jpg", followers: 8750 },
-    { id: "trail3", name: "Foodie Travels", avatar: "https://randomuser.me/api/portraits/men/12.jpg", followers: 10200 },
+    { _id: "trail1", name: "TravelWithAlex", avatar: "https://randomuser.me/api/portraits/men/32.jpg", followers: 12400 },
+    { _id: "trail2", name: "Mountain Explorer", avatar: "https://randomuser.me/api/portraits/women/44.jpg", followers: 8750 },
+    { _id: "trail3", name: "Foodie Travels", avatar: "https://randomuser.me/api/portraits/men/12.jpg", followers: 10200 },
   ];
 
   const latestVideos = loaderData?.videos || [
     // fallback sample videos
     {
       items: {
-        id: "sample1",
+        _id: "sample1",
         snippet: {
           title: "Exploring the Streets of Tokyo at Night 🌆",
           channelId: "trail1",
@@ -27,7 +27,7 @@ export default function SubscriptionsPage({ loaderData }) {
     },
     {
       items: {
-        id: "sample2",
+        _id: "sample2",
         snippet: {
           title: "Hiking the Alps 🏔️ | Switzerland Travel Vlog",
           channelId: "trail2",

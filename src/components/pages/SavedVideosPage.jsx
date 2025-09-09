@@ -27,7 +27,7 @@ export default function SavedVideosPage() {
       const fetchedVideos = [
         {
           items: {
-            id: "saved1",
+            _id: "saved1",
             snippet: {
               title: "Beach Sunset Vibes 🌅",
               channelId: "trail789",
@@ -42,7 +42,7 @@ export default function SavedVideosPage() {
         },
         {
           items: {
-            id: "saved2",
+            _id: "saved2",
             snippet: {
               title: "Exploring Hidden Cafes in Paris ☕️",
               channelId: "trail987",
