@@ -61,7 +61,7 @@ export default function VideoComments({ videoId, user }) {
         ref={listRef}
         className="space-y-3 max-h-[45vh] overflow-y-auto pr-2"
       >
-        {comments.map((c) => (
+        {comments?.map((c) => (
           <Comment key={c._id} commentData={c} />
         ))}
 

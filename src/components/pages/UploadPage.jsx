@@ -10,7 +10,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Upload, Image as ImageIcon, X } from "lucide-react";
 import api from "../utils/axiosInstance";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from "../ui/checkbox";
 
 const categories = ["beaches", "mountains", "cities", "cultural", "adventure"];
 
@@ -22,7 +22,7 @@ export default function UploadPage() {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    category: "",
+    categories: [],
     tags: [],
     location: "",
   });
@@ -95,7 +95,8 @@ export default function UploadPage() {
       await api.post("/videos", {
         title: formData.title,
         description: formData.description,
-        category: formData.category,
+        // category: formData.category,
+        categories: formData.categories,
         tags: formData.tags,
         location: formData.location,
         videoUrl: cloudRes.data.secure_url,
@@ -111,7 +112,7 @@ export default function UploadPage() {
       setUploadProgress(0);
       setVideoFile(null);
       setThumbnailFile(null);
-      setFormData({ title: "", description: "", category: "", tags: [], location: "" });
+      setFormData({ title: "", description: "", categories: [], tags: [], location: "" });
     }
   };
 
@@ -202,7 +203,7 @@ export default function UploadPage() {
             />
 
             {/* Category Select */}
-            <Select
+            {/* <Select
               value={formData.category}
               onValueChange={(val) =>
                 setFormData({ ...formData, category: val })
@@ -218,7 +219,40 @@ export default function UploadPage() {
                 <SelectItem value="cultural">Cultural</SelectItem>
                 <SelectItem value="adventure">Adventure</SelectItem>
               </SelectContent>
-            </Select>
+            </Select> */}
+
+            {/* Category Multi-Select (max 3) */}
+<div>
+  <p className="text-sm font-medium mb-2">Categories (up to 3)</p>
+  <div className="grid grid-cols-2 gap-2">
+    {categories.map((cat) => (
+      <label
+        key={cat}
+        className="flex items-center gap-2 cursor-pointer"
+      >
+        <Checkbox
+          checked={formData.categories?.includes(cat)}
+          onCheckedChange={(checked) => {
+            let newCats = [...(formData.categories || [])];
+            if (checked) {
+              if (newCats.length < 3) newCats.push(cat);
+            } else {
+              newCats = newCats.filter((c) => c !== cat);
+            }
+            setFormData({ ...formData, categories: newCats });
+          }}
+        />
+        <span className="capitalize">{cat}</span>
+      </label>
+    ))}
+  </div>
+  {formData.categories?.length > 3 && (
+    <p className="text-xs text-red-500 mt-1">
+      You can select up to 3 categories only.
+    </p>
+  )}
+</div>
+
 
             {/* Tags Input */}
             <div>

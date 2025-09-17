@@ -15,7 +15,7 @@ export default function SubscriptionsPage({ loaderData }) {
     // fallback sample videos
     {
       items: {
-        _id: "sample1",
+        id: "sample1",
         snippet: {
           title: "Exploring the Streets of Tokyo at Night 🌆",
           channelId: "trail1",
@@ -27,7 +27,7 @@ export default function SubscriptionsPage({ loaderData }) {
     },
     {
       items: {
-        _id: "sample2",
+        id: "sample2",
         snippet: {
           title: "Hiking the Alps 🏔️ | Switzerland Travel Vlog",
           channelId: "trail2",
@@ -44,7 +44,6 @@ export default function SubscriptionsPage({ loaderData }) {
   const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredVideos = activeCategory === "All" ? latestVideos : latestVideos; // placeholder for more filtering
-
   return (
     <main className="w-full h-full overflow-y-auto px-4 py-6">
       {/* Header */}
@@ -85,9 +84,10 @@ export default function SubscriptionsPage({ loaderData }) {
 
       {/* Videos Grid */}
       <section className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        {filteredVideos.map((video, i) => (
-          <VideoItem key={i} videoItemData={video} />
-        ))}
+        {filteredVideos.map((video, i) => {
+          console.log(video);
+          return <VideoItem key={i} video={video} />
+        })}
       </section>
     </main>
   );

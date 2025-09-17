@@ -8,6 +8,7 @@ const instance = axios.create({
 // attach token automatically
 instance.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
+  //console.log(token);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

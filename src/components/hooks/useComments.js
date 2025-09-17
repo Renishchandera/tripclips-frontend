@@ -14,7 +14,7 @@ export default function useComments(videoId) {
     const { data } = await api.get(`/comments/${videoId}`, {
       params: { cursor, limit: 10 },
     });
-
+    console.log(data);
     setComments((prev) => [...prev, ...data.items]);
     setCursor(data.nextCursor);
     setHasMore(!!data.nextCursor);

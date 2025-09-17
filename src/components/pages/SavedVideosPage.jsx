@@ -26,34 +26,34 @@ export default function SavedVideosPage() {
     setTimeout(() => {
       const fetchedVideos = [
         {
-          items: {
-            _id: "saved1",
-            snippet: {
-              title: "Beach Sunset Vibes 🌅",
-              channelId: "trail789",
-              channelTitle: "Sunny Travels",
-              thumbnails: {
-                maxres: { url: "https://i.ytimg.com/vi/abcd1234/hq720.jpg" },
-                default: { url: "https://randomuser.me/api/portraits/women/65.jpg" },
-              },
-            },
-            statistics: { viewCount: "12050" },
-          },
+          id: 123456789,
+          title: "Exploring Hidden Cafes in Paris",
+          description: "Description",
+          tags: ["Solo", "Cafe", "Paris"],
+          categories: ["Solo Travel", "Backpacking", "Cinematic Journey"],
+          thumbnailUrl: "https://randomuser.me/api/portraits/men/12.jpg",
+          viewsCount: 5045658,
+          uploadedBy: { id: 1232345, avatarUrl: "https://randomuser.me/api/portraits/men/12.jpg"}
         },
-        {
-          items: {
-            _id: "saved2",
-            snippet: {
-              title: "Exploring Hidden Cafes in Paris ☕️",
-              channelId: "trail987",
-              channelTitle: "City Wanderer",
-              thumbnails: {
-                maxres: { url: "https://i.ytimg.com/vi/efgh5678/hq720.jpg" },
-                default: { url: "https://randomuser.me/api/portraits/men/12.jpg" },
-              },
-            },
-            statistics: { viewCount: "8900" },
-          },
+         {
+          id: 123456784534,
+          title: "Exploring Hidden Cafes in Paris",
+          description: "Description",
+          tags: ["Solo", "Cafe", "Paris"],
+          categories: ["Solo Travel", "Backpacking", "Cinematic Journey"],
+          thumbnailUrl: "https://randomuser.me/api/portraits/men/12.jpg",
+          viewsCount: 5045658,
+          uploadedBy: { id: 1232345, avatarUrl: "https://randomuser.me/api/portraits/men/12.jpg"}
+        },
+         {
+          id: 123456783,
+          title: "Exploring Hidden Cafes in Paris",
+          description: "Description",
+          tags: ["Solo", "Cafe", "Paris"],
+          categories: ["Solo Travel", "Backpacking", "Cinematic Journey"],
+          thumbnailUrl: "https://randomuser.me/api/portraits/men/12.jpg",
+          viewsCount: 5045658,
+          uploadedBy: { id: 1232345, avatarUrl: "https://randomuser.me/api/portraits/men/12.jpg"}
         },
       ];
       setSavedVideos(fetchedVideos);
@@ -65,10 +65,8 @@ export default function SavedVideosPage() {
   const filteredVideos =
     activeCategory === "All"
       ? savedVideos
-      : savedVideos.filter((v) =>
-          v?.items?.snippet?.tags?.includes(activeCategory)
-        );
-
+      : savedVideos
+        console.log(filteredVideos);
   return (
     <section className="w-full h-full overflow-y-auto px-4 py-6">
       <h1 className="text-2xl md:text-3xl font-bold mb-4 text-foreground">
@@ -110,7 +108,12 @@ export default function SavedVideosPage() {
 
       <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {!isLoading &&
-          filteredVideos.map((video, i) => <VideoItem key={i} videoItemData={video} />)}
+          filteredVideos.map((video) => {
+            console.log("Inside map");
+            console.log(video)
+          return <VideoItem key={video.id} video={video} />
+          // return <h1>Saved Video Item</h1>
+          })}
       </div>
     </section>
   );

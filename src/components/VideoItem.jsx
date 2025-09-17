@@ -8,14 +8,14 @@ dayjs.extend(relativeTime);
 export default function VideoItem({ video }) {
   console.log(video);
   return (
-    <Link to={`/video/${video._id}`}>
+    <Link to={`/video/${video?._id}`}>
       <div className="group rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 bg-card border border-border">
         
         {/* Thumbnail */}
         <div className="relative w-full aspect-video overflow-hidden">
           <img
-            src={video.thumbnailUrl}
-            alt={video.title}
+            src={video?.thumbnailUrl}
+            alt={video?.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         </div>
@@ -24,36 +24,38 @@ export default function VideoItem({ video }) {
         <div className="p-3 space-y-2">
           {/* Title */}
           <h4 className="text-sm md:text-base font-semibold line-clamp-2 group-hover:text-primary transition-colors">
-            {video.title}
+            {video?.title}
           </h4>
 
           {/* Uploader Info */}
-          {video.uploadedBy && (
-            <Link to={`/user/${video.uploadedBy._id}`}>
+          
+          {video?.uploadedBy && (
+            <Link to={`/trail/${video.uploadedBy._id}`}>
               <div className="flex items-center mt-2 text-sm text-muted-foreground hover:text-primary transition-colors">
                 <img
                   className="w-8 h-8 border rounded-full mr-2 object-cover"
-                  src={video.uploadedBy.avatarUrl || "https://i.pravatar.cc/40"}
-                  alt={video.uploadedBy.username}
+                  src={video?.uploadedBy.avatarUrl || "https://i.pravatar.cc/40"}
+                  alt={video?.uploadedBy.username}
                 />
-                <span>{video.uploadedBy.username}</span>
+                <span>{video?.uploadedBy.username}</span>
               </div>
             </Link>
           )}
+          
 
           {/* Meta Data */}
           <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground mt-1">
-            {video.location && (
+            {video?.location && (
               <div className="flex items-center gap-1">
                 <MapPin size={12} />
-                <span>{video.location}</span>
+                <span>{video?.location}</span>
               </div>
             )}
             <div className="flex items-center gap-1">
               {/* TODO: replace with real views if you add it */}
-              <span>0 views</span> 
+              <span>{video?.viewsCount}</span> 
               <DotIcon size={12} /> 
-              {dayjs(video.createdAt).fromNow()}
+              {dayjs(video?.createdAt).fromNow()}
             </div>
           </div>
         </div>

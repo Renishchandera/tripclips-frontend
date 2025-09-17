@@ -38,10 +38,10 @@ export default function Topbar() {
         onSubmit={handleSearch}
         className="flex-1 max-w-xl mx-6 hidden md:flex items-center justify-center"
       >
-        <div className="relative w-full">
+        <div className="relative w-full flex items-center justify-center">
           <Input
             type="text"
-            placeholder="Search travel videos, trails..."
+            placeholder="Search travel videos, places..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="w-full bg-card ..."

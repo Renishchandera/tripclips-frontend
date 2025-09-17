@@ -5,28 +5,37 @@ import {
   ThumbsUp,
   Share2 as ShareIcon,
   Plus,
+  Heart,
 } from "lucide-react";
 import { NavLink } from "react-router";
 import { Button } from "./ui/button";
 import VideoDescription from "./VideoDescription";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+import SubscribeButton from "./SubscribeButton";
+import LikeButton from "./LikeButton";
+
+dayjs.extend(relativeTime);
+
+const videoInfo =
+{
+  title:
+    "Example Title of the video | Example Title of the video | Example Title of the video.",
+  location: "Nadiad",
+  likesCount: 5000,
+  viewsCount: 500000,
+  timeAgo: "3 days ago",
+  category: "Solo Travel",
+  channelTitle: "Renish Chandera",
+  trailId: "abc",
+  // if your import(...) returns a module, it will still work
+  channelImageUrl: import("../assets/images/TestThumbnails/tbnl1.jpg"),
+};
+
 
 export default function VideoInfo({ video, ...props }) {
   // keep existing static fallback so logic remains the same as your original
-  const videoInfo =
-    incoming ??
-    {
-      title:
-        "Example Title of the video | Example Title of the video | Example Title of the video.",
-      location: "Nadiad",
-      likesCount: 5000,
-      viewsCount: 500000,
-      timeAgo: "3 days ago",
-      category: "Solo Travel",
-      channelTitle: "Renish Chandera",
-      trailId: "abc",
-      // if your import(...) returns a module, it will still work
-      channelImageUrl: import("../assets/images/TestThumbnails/tbnl1.jpg"),
-    };
+  
 
   return (
     <section
@@ -35,30 +44,37 @@ export default function VideoInfo({ video, ...props }) {
     >
       {/* Title */}
       <h2 className="text-xl md:text-2xl font-extrabold leading-tight">
-        {videoInfo.title}
+        {video.title}
       </h2>
 
       {/* Meta row */}
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <div className="flex items-center gap-2">
           <MapPin size={14} />
-          <span>{videoInfo.location}</span>
+          <span>{video.location}</span>
         </div>
 
         <Dot size={10} className="opacity-60" />
 
         <div className="flex items-center gap-2">
           <span className="font-medium">
-            {videoInfo.viewsCount.toLocaleString?.() ?? videoInfo.viewsCount} views
+            {video?.viewsCount} views
           </span>
           <Dot size={8} className="opacity-60" />
-          <span>{videoInfo.timeAgo}</span>
+          <span>{dayjs(video?.createdAt).fromNow()}</span>
         </div>
 
         <div className="ml-2">
-          <span className="inline-flex items-center text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">
-            {videoInfo.category}
-          </span>
+          {
+            video?.categories?.map((category) => {
+              return (
+                <span className="inline-flex items-center text-xs px-2 py-1 mr-1 rounded-full bg-muted text-muted-foreground">
+                  {category}
+                </span>
+              );
+            })
+          }
+
         </div>
       </div>
 
@@ -66,13 +82,7 @@ export default function VideoInfo({ video, ...props }) {
 
       {/* Actions (like, share, save) */}
       <div className="flex items-center justify-start gap-4">
-        <button
-          aria-label="Like"
-          className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition"
-        >
-          <ThumbsUp size={18} />
-          <span className="text-sm">{videoInfo.likesCount.toLocaleString?.() ?? videoInfo.likesCount}</span>
-        </button>
+        <LikeButton likedByUser={video?.likedByUser} initialLikesCount={video?.likesCount} videoId={video?._id}/>
 
         <button
           aria-label="Share"
@@ -95,24 +105,22 @@ export default function VideoInfo({ video, ...props }) {
 
       {/* Channel row + subscribe CTA */}
       <div className="flex items-center justify-between gap-4">
-        <NavLink to={`/trail/${videoInfo.trailId}`} className="flex items-center gap-3">
+        <NavLink to={`/trail/${video?.uploadedBy._id}`} className="flex items-center gap-3">
           <img
-            src={videoInfo.channelImageUrl}
-            alt={`${videoInfo.channelTitle} avatar`}
+            src={video?.uploadedBy.avatarUrl}
+            alt={`${video?.uploadedBy.avatarUrl} avatar`}
             className="w-10 h-10 rounded-full object-cover border"
           />
           <div className="flex flex-col text-sm">
-            <span className="font-medium">{videoInfo.channelTitle}</span>
+            <span className="font-medium">{video?.uploadedBy.username}</span>
             <span className="text-xs text-muted-foreground">Trail • {videoInfo.viewsCount ? `${Math.round(videoInfo.viewsCount / 1000)}k followers` : ""}</span>
           </div>
         </NavLink>
 
-        <Button className="bg-primary text-primary-foreground hover:brightness-105">
-          Subscribe
-        </Button>
+          <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser}/>
       </div>
 
-      <VideoDescription />
+      <VideoDescription description={video?.description} />
     </section>
   );
 }

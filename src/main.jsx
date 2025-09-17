@@ -19,11 +19,12 @@ import ItinerariesPage from './components/pages/ItinerariesPage';
 import SettingsPage from './components/pages/SettingsPage';
 import UploadPage from './components/pages/UploadPage';
 import ErrorPage from './components/ErrorPage';
+import { ThemeProvider } from './components/Settings/ThemeProvider';
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <App/>,
+    element: <PrivateRoute> <App/></PrivateRoute>,
     children: [
       { index: true, element: <ExploreContent/>,
         loader: ExplorePageLoader
@@ -40,6 +41,7 @@ const router = createBrowserRouter([
       {path: "settings", Component: SettingsPage},
       {path: "upload", Component: UploadPage}
     ],
+       errorElement : <ErrorPage/>
   },
   {
     path: "/login",
@@ -53,16 +55,13 @@ const router = createBrowserRouter([
     path: "/logout",
     element: <Logout/>
   },
-   // Catch-all must always be last
-  {
-    path: "*",
-    ErrorBoundary: ErrorPage
-  },
+
 ]);
 
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+  // <StrictMode>
+    <ThemeProvider>    <RouterProvider router={router} /></ThemeProvider>
+
+  // </StrictMode>,
 )

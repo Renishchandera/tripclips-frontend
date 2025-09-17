@@ -5,7 +5,7 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion";
 
-export default function VideoDescription() {
+export default function VideoDescription({description}) {
   const videoDescriptionData = {
     description: `
 This is the long description of the video. It can include multiple lines, 
@@ -26,7 +26,7 @@ and structured for the viewer.
             Description
           </AccordionTrigger>
           <AccordionContent className="text-sm text-muted-foreground whitespace-pre-wrap">
-            {videoDescriptionData.description}
+            {description && description}
           </AccordionContent>
         </AccordionItem>
       </Accordion>

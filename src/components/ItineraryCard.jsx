@@ -1,28 +1,167 @@
-import { Edit, Trash2, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+// ItineraryCard.jsx
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { Calendar, MapPin, Users, Eye, MoreHorizontal, Clock, Luggage } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
-export default function ItineraryCard({ itinerary }) {
+export default function ItineraryCard({ itinerary, totalDays, totalActivities }) {
+  const isUpcoming = new Date(itinerary.startDate) > new Date();
+  const isCurrent = new Date(itinerary.startDate) <= new Date() && new Date(itinerary.endDate) >= new Date();
+  const isPast = new Date(itinerary.endDate) < new Date();
+  
+  const formatDate = (date) => {
+    return new Date(date).toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      year: 'numeric' 
+    });
+  };
+  
+  const getStatusBadge = () => {
+    if (isCurrent) {
+      return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Ongoing</Badge>;
+    } else if (isUpcoming) {
+      return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100">Upcoming</Badge>;
+    } else {
+      return <Badge variant="outline">Completed</Badge>;
+    }
+  };
+
+  const getVisibilityBadge = () => {
+    if (itinerary.visibility === 'public') {
+      return <Badge variant="secondary" className="gap-1"><Eye className="h-3 w-3" /> Public</Badge>;
+    } else if (itinerary.visibility === 'shared') {
+      return <Badge variant="secondary" className="gap-1"><Users className="h-3 w-3" /> Shared</Badge>;
+    } else {
+      return <Badge variant="secondary">Private</Badge>;
+    }
+  };
+
+  // Calculate packed items percentage
+  const calculatePackingProgress = () => {
+    if (!itinerary.packingList || itinerary.packingList.length === 0) return 0;
+    
+    const packedItems = itinerary.packingList.filter(item => item.isPacked).length;
+    return Math.round((packedItems / itinerary.packingList.length) * 100);
+  };
+
+  const packingProgress = calculatePackingProgress();
+
   return (
-    <div className="bg-muted-foreground rounded-lg shadow p-4 flex flex-col justify-between hover:shadow-lg transition-shadow">
-      <div>
-        <h3 className="text-lg font-semibold mb-2 line-clamp-2">{itinerary.title}</h3>
-        <p className="text-sm text-muted-foreground line-clamp-3">
+    <Card className="overflow-hidden hover:shadow-md transition-all duration-200 h-full flex flex-col">
+      {/* Cover Image */}
+      <div className="h-48 relative overflow-hidden">
+        <img 
+          src={itinerary.coverImage || `/api/placeholder/400/200?text=${encodeURIComponent(itinerary.title)}`} 
+          alt={itinerary.title}
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute top-3 right-3 flex gap-2">
+          {getStatusBadge()}
+          {getVisibilityBadge()}
+        </div>
+        {itinerary.destinations && itinerary.destinations.length > 0 && (
+          <div className="absolute bottom-3 left-3">
+            <Badge variant="default" className="bg-black/70 hover:bg-black/60">
+              {itinerary.destinations[0]}
+              {itinerary.destinations.length > 1 && ` +${itinerary.destinations.length - 1}`}
+            </Badge>
+          </div>
+        )}
+      </div>
+      
+      <CardHeader className="pb-3">
+        <CardTitle className="text-xl line-clamp-1">{itinerary.title}</CardTitle>
+        <CardDescription className="line-clamp-2">
           {itinerary.description || "No description provided."}
-        </p>
-      </div>
-
-      {/* Actions */}
-      <div className="mt-4 flex gap-2 justify-end">
-        <Button variant="ghost" size="sm" title="Edit">
-          <Edit size={16} />
-        </Button>
-        <Button variant="ghost" size="sm" title="Delete">
-          <Trash2 size={16} />
-        </Button>
-        <Button variant="ghost" size="sm" title="Share">
-          <Share2 size={16} />
-        </Button>
-      </div>
-    </div>
+        </CardDescription>
+      </CardHeader>
+      
+      <CardContent className="flex-grow">
+        {/* Metadata */}
+        <div className="flex flex-col gap-2 text-sm text-muted-foreground mb-4">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4" />
+            <span>
+              {formatDate(itinerary.startDate)} - {formatDate(itinerary.endDate)}
+            </span>
+          </div>
+          
+          {itinerary.destinations && itinerary.destinations.length > 0 && (
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4" />
+              <span className="line-clamp-1">
+                {itinerary.destinations.join(', ')}
+              </span>
+            </div>
+          )}
+          
+          {itinerary.travelGroup && (
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              <span>{itinerary.travelGroup}</span>
+            </div>
+          )}
+        </div>
+        
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          <div className="flex flex-col items-center p-2 bg-muted rounded-md">
+            <span className="text-lg font-semibold">{totalDays}</span>
+            <span className="text-xs">Days</span>
+          </div>
+          <div className="flex flex-col items-center p-2 bg-muted rounded-md">
+            <span className="text-lg font-semibold">{totalActivities}</span>
+            <span className="text-xs">Activities</span>
+          </div>
+          <div className="flex flex-col items-center p-2 bg-muted rounded-md">
+            <span className="text-lg font-semibold">
+              {itinerary.packingList && itinerary.packingList.length > 0 ? `${packingProgress}%` : '0'}
+            </span>
+            <span className="text-xs">Packed</span>
+          </div>
+        </div>
+        
+        {/* Budget Info */}
+        {itinerary.totalEstimatedBudget && (
+          <div className="mb-4 p-2 bg-amber-50 rounded-md border border-amber-200">
+            <p className="text-sm font-medium text-amber-800">Estimated Budget: ${itinerary.totalEstimatedBudget}</p>
+            {itinerary.totalActualSpent && (
+              <p className="text-xs text-amber-600">
+                Actual: ${itinerary.totalActualSpent}
+                {itinerary.totalActualSpent > itinerary.totalEstimatedBudget ? ' (Over budget)' : ' (On budget)'}
+              </p>
+            )}
+          </div>
+        )}
+        
+        {/* Actions */}
+        <div className="flex justify-between items-center mt-auto">
+          <Button variant="outline" size="sm" asChild>
+            <a href={`/itineraries/${itinerary._id}`}>View Details</a>
+          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>Edit</DropdownMenuItem>
+              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+              <DropdownMenuItem>Share</DropdownMenuItem>
+              <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
