@@ -20,6 +20,9 @@ import SettingsPage from './components/pages/SettingsPage';
 import UploadPage from './components/pages/UploadPage';
 import ErrorPage from './components/ErrorPage';
 import { ThemeProvider } from './components/Settings/ThemeProvider';
+import ItineraryDetailPage from './components/pages/ItineraryDetailPage';
+import EditItineraryPage from './components/pages/EditItineraryPage';
+import { Component } from 'lucide-react';
 
 const router = createBrowserRouter([
   {
@@ -37,11 +40,26 @@ const router = createBrowserRouter([
       {path: "subscriptions", Component: SubscriptionsPage},
       {path: "saved", Component: SavedVideosPage},
       {path: "my-trail", Component: UserTrailPage},
-      {path: "iteneraries", Component: ItinerariesPage},
+      {
+        path: "itineraries",
+        children: [
+          {
+            index: true,
+            Component: ItinerariesPage
+          },
+          {
+            path: ":id",
+            Component: ItineraryDetailPage
+          },
+          {
+            path: ":id/edit",
+            Component: EditItineraryPage
+          }
+        ]
+      },
       {path: "settings", Component: SettingsPage},
       {path: "upload", Component: UploadPage}
-    ],
-       errorElement : <ErrorPage/>
+    ]
   },
   {
     path: "/login",
@@ -54,6 +72,10 @@ const router = createBrowserRouter([
    {
     path: "/logout",
     element: <Logout/>
+  },
+  {
+    path: "*",
+    element: <ErrorPage/>
   },
 
 ]);

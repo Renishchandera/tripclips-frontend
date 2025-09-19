@@ -1,248 +1,160 @@
-// NewItineraryModal.jsx
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
+// ItineraryFilters.jsx
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { Calendar } from "./ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { CalendarIcon, X } from "lucide-react";
-import { format } from "date-fns";
-import { cn } from "../lib/utils";
-import { Textarea } from "./ui/textarea";
+import { Calendar, Filter, X, MapPin } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { Badge } from "./ui/badge";
 
-export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    startDate: null,
-    endDate: null,
-    destinations: [],
-    travelGroup: "",
-    visibility: "private"
-  });
-  const [newDestination, setNewDestination] = useState("");
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    try {
-      const response = await fetch('/api/itineraries', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-      
-      if (response.ok) {
-        const newItinerary = await response.json();
-        onItineraryCreated(newItinerary);
-      } else {
-        console.error('Failed to create itinerary');
-      }
-    } catch (error) {
-      console.error('Error creating itinerary:', error);
-    }
-  };
-
-  const addDestination = () => {
-    if (newDestination.trim()) {
-      setFormData(prev => ({
-        ...prev,
-        destinations: [...prev.destinations, newDestination.trim()]
-      }));
-      setNewDestination("");
-    }
-  };
-
-  const removeDestination = (index) => {
-    setFormData(prev => ({
-      ...prev,
-      destinations: prev.destinations.filter((_, i) => i !== index)
-    }));
+export default function ItineraryFilters({
+  filterStatus,
+  setFilterStatus,
+  filterDate,
+  setFilterDate,
+  filterDestination,
+  setFilterDestination,
+  destinations = []
+}) {
+  const hasActiveFilters = filterStatus !== "all" || filterDate !== "all" || filterDestination !== "all";
+  
+  const clearFilters = () => {
+    setFilterStatus("all");
+    setFilterDate("all");
+    setFilterDestination("all");
   };
 
   return (
-    <Dialog open={true} onOpenChange={closeModal}>
-      <DialogContent className="sm:max-w-[600px]">
-        <DialogHeader>
-          <DialogTitle>Create New Itinerary</DialogTitle>
-        </DialogHeader>
+    <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
+      <div>
+        <h2 className="text-lg font-semibold">Filter Itineraries</h2>
+        <p className="text-sm text-muted-foreground">
+          Narrow down your travel plans
+        </p>
+      </div>
+      
+      <div className="flex flex-wrap gap-2">
+        {hasActiveFilters && (
+          <Button variant="outline" onClick={clearFilters} className="gap-1">
+            <X className="h-4 w-4" /> Clear Filters
+          </Button>
+        )}
         
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div className="space-y-2">
-            <Label htmlFor="title">Trip Title *</Label>
-            <Input
-              id="title"
-              placeholder="e.g., Summer Europe Adventure"
-              value={formData.title}
-              onChange={(e) => setFormData({...formData, title: e.target.value})}
-              required
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              placeholder="Describe your trip..."
-              value={formData.description}
-              onChange={(e) => setFormData({...formData, description: e.target.value})}
-              rows={3}
-            />
-          </div>
-          
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Start Date *</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !formData.startDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formData.startDate ? (
-                      format(formData.startDate, "PPP")
-                    ) : (
-                      <span>Pick a date</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={formData.startDate}
-                    onSelect={(date) => setFormData({...formData, startDate: date})}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            
-            <div className="space-y-2">
-              <Label>End Date *</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !formData.endDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formData.endDate ? (
-                      format(formData.endDate, "PPP")
-                    ) : (
-                      <span>Pick a date</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={formData.endDate}
-                    onSelect={(date) => setFormData({...formData, endDate: date})}
-                    initialFocus
-                    disabled={{ before: formData.startDate }}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="destinations">Destinations</Label>
-            <div className="flex gap-2">
-              <Input
-                id="destinations"
-                placeholder="Add a destination"
-                value={newDestination}
-                onChange={(e) => setNewDestination(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addDestination();
-                  }
-                }}
-              />
-              <Button type="button" onClick={addDestination}>Add</Button>
-            </div>
-            
-            {formData.destinations.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
-                {formData.destinations.map((dest, index) => (
-                  <div key={index} className="flex items-center bg-secondary text-secondary-foreground px-2 py-1 rounded-md text-sm">
-                    {dest}
-                    <button
-                      type="button"
-                      onClick={() => removeDestination(index)}
-                      className="ml-1 rounded-full hover:bg-muted"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="travelGroup">Traveling With</Label>
-            <Input
-              id="travelGroup"
-              placeholder="e.g., Family, Friends, Solo"
-              value={formData.travelGroup}
-              onChange={(e) => setFormData({...formData, travelGroup: e.target.value})}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label>Visibility</Label>
-            <div className="flex gap-4">
-              <label className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  value="private"
-                  checked={formData.visibility === "private"}
-                  onChange={() => setFormData({...formData, visibility: "private"})}
-                />
-                <span>Private</span>
-              </label>
-              <label className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  value="shared"
-                  checked={formData.visibility === "shared"}
-                  onChange={() => setFormData({...formData, visibility: "shared"})}
-                />
-                <span>Shared</span>
-              </label>
-              <label className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  value="public"
-                  checked={formData.visibility === "public"}
-                  onChange={() => setFormData({...formData, visibility: "public"})}
-                />
-                <span>Public</span>
-              </label>
-            </div>
-          </div>
-          
-          <div className="flex justify-end gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={closeModal}>
-              Cancel
+        {/* Status Filter */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="gap-1">
+              <Filter className="h-4 w-4" /> Status
             </Button>
-            <Button type="submit">Create Itinerary</Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuLabel>Trip Status</DropdownMenuLabel>
+            <DropdownMenuGroup>
+              <DropdownMenuItem 
+                className={filterStatus === "all" ? "bg-accent" : ""}
+                onClick={() => setFilterStatus("all")}
+              >
+                All Itineraries
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                className={filterStatus === "upcoming" ? "bg-accent" : ""}
+                onClick={() => setFilterStatus("upcoming")}
+              >
+                <Badge className="bg-blue-100 text-blue-800 mr-2">Upcoming</Badge>
+                Upcoming Trips
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                className={filterStatus === "current" ? "bg-accent" : ""}
+                onClick={() => setFilterStatus("current")}
+              >
+                <Badge className="bg-green-100 text-green-800 mr-2">Ongoing</Badge>
+                Current Trips
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                className={filterStatus === "completed" ? "bg-accent" : ""}
+                onClick={() => setFilterStatus("completed")}
+              >
+                <Badge variant="outline" className="mr-2">Completed</Badge>
+                Past Trips
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Date Filter */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="gap-1">
+              <Calendar className="h-4 w-4" /> Date
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuLabel>Date Range</DropdownMenuLabel>
+            <DropdownMenuGroup>
+              <DropdownMenuItem 
+                className={filterDate === "all" ? "bg-accent" : ""}
+                onClick={() => setFilterDate("all")}
+              >
+                All Dates
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                className={filterDate === "thisMonth" ? "bg-accent" : ""}
+                onClick={() => setFilterDate("thisMonth")}
+              >
+                This Month
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                className={filterDate === "nextMonth" ? "bg-accent" : ""}
+                onClick={() => setFilterDate("nextMonth")}
+              >
+                Next Month
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                className={filterDate === "thisYear" ? "bg-accent" : ""}
+                onClick={() => setFilterDate("thisYear")}
+              >
+                This Year
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Destination Filter - Only show if destinations exist */}
+        {destinations && destinations.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="gap-1">
+                <MapPin className="h-4 w-4" /> Destination
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 max-h-60 overflow-y-auto">
+              <DropdownMenuLabel>Destinations</DropdownMenuLabel>
+              <DropdownMenuGroup>
+                <DropdownMenuItem 
+                  className={filterDestination === "all" ? "bg-accent" : ""}
+                  onClick={() => setFilterDestination("all")}
+                >
+                  All Destinations
+                </DropdownMenuItem>
+                {destinations.map((destination) => (
+                  <DropdownMenuItem 
+                    key={destination}
+                    className={filterDestination === destination ? "bg-accent" : ""}
+                    onClick={() => setFilterDestination(destination)}
+                  >
+                    {destination}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+    </div>
   );
 }

@@ -29,11 +29,11 @@ export default function SubscribeButton({ channelId, initialSubscribed }) {
   }, [channelId]);
 
   return (
-    <Button
+    <Button variant={subscribed ? "outline" : "default"}
       onClick={handleSubscribe}
       className={`px-4 py-2 rounded-lg transition ${
         subscribed
-          ? "bg-gray-300 text-gray-800 hover:brightness-95"
+          ? "bg-gray-300 text-gray-800"
           : "bg-primary text-primary-foreground hover:brightness-105"
       }`}
     >

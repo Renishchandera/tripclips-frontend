@@ -43,7 +43,7 @@ export default function SignUp() {
       {/* Left Side (Image / Storytelling) */}
       <div className="hidden lg:flex w-1/2 relative items-center justify-center overflow-hidden">
         <img
-          src="/signup-bg.jpg"
+          src="src/assets/images/Background/women-solo-travel.jpg"
           alt="Travel Signup Background"
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -56,6 +56,7 @@ export default function SignUp() {
             Create an account and begin sharing your travel stories with the world.
           </p>
         </div>
+         <span className="text-white opacity-50 absolute bottom-0 z-10 px-8"><a href="https://www.pexels.com/photo/woman-wearing-blue-dress-with-umbrella-during-sunset-2070485/" target="_blank">Photo by Atlantic Ambience</a></span>
       </div>
 
       {/* Right Side (Form) */}

@@ -10,7 +10,7 @@ const navButtons1 = [
 
 const navButtons2 = [
   { navigationName: "Your Trail", iconName: "User", path: "/my-trail" },
-  { navigationName: "Itineraries", iconName: "CalendarHeart", path: "/iteneraries" },
+  { navigationName: "Itineraries", iconName: "CalendarHeart", path: "/itineraries" },
   { navigationName: "Saved Videos", iconName: "LucideGalleryHorizontalEnd", path: "/saved" },
 ];
 

@@ -9,20 +9,24 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
+import { useState } from "react";
+import { toast } from "sonner";
+import api from "../components/utils/axiosInstance";
 
 export default function ItineraryCard({ itinerary, totalDays, totalActivities }) {
+  const [isDeleting, setIsDeleting] = useState(false);
   const isUpcoming = new Date(itinerary.startDate) > new Date();
   const isCurrent = new Date(itinerary.startDate) <= new Date() && new Date(itinerary.endDate) >= new Date();
   const isPast = new Date(itinerary.endDate) < new Date();
-  
+
   const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric' 
+    return new Date(date).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
     });
   };
-  
+
   const getStatusBadge = () => {
     if (isCurrent) {
       return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Ongoing</Badge>;
@@ -46,19 +50,35 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
   // Calculate packed items percentage
   const calculatePackingProgress = () => {
     if (!itinerary.packingList || itinerary.packingList.length === 0) return 0;
-    
+
     const packedItems = itinerary.packingList.filter(item => item.isPacked).length;
     return Math.round((packedItems / itinerary.packingList.length) * 100);
   };
 
   const packingProgress = calculatePackingProgress();
 
+  const handleDelete = async () => {
+    if (!confirm("Are you sure you want to delete this itinerary?")) return;
+    
+    try {
+      setIsDeleting(true);
+      await api.delete(`/itineraries/${itinerary._id}`);
+      onDelete(itinerary._id);
+      toast.success("Itinerary deleted successfully");
+    } catch (error) {
+      console.error('Error deleting itinerary:', error);
+      toast.error("Failed to delete itinerary");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <Card className="overflow-hidden hover:shadow-md transition-all duration-200 h-full flex flex-col">
       {/* Cover Image */}
       <div className="h-48 relative overflow-hidden">
-        <img 
-          src={itinerary.coverImage || `/api/placeholder/400/200?text=${encodeURIComponent(itinerary.title)}`} 
+        <img
+          src={itinerary.coverImage || `/api/placeholder/400/200?text=${encodeURIComponent(itinerary.title)}`}
           alt={itinerary.title}
           className="w-full h-full object-cover"
         />
@@ -75,14 +95,14 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
           </div>
         )}
       </div>
-      
+
       <CardHeader className="pb-3">
         <CardTitle className="text-xl line-clamp-1">{itinerary.title}</CardTitle>
         <CardDescription className="line-clamp-2">
           {itinerary.description || "No description provided."}
         </CardDescription>
       </CardHeader>
-      
+
       <CardContent className="flex-grow">
         {/* Metadata */}
         <div className="flex flex-col gap-2 text-sm text-muted-foreground mb-4">
@@ -92,7 +112,7 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
               {formatDate(itinerary.startDate)} - {formatDate(itinerary.endDate)}
             </span>
           </div>
-          
+
           {itinerary.destinations && itinerary.destinations.length > 0 && (
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4" />
@@ -101,7 +121,7 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
               </span>
             </div>
           )}
-          
+
           {itinerary.travelGroup && (
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4" />
@@ -109,7 +129,7 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
             </div>
           )}
         </div>
-        
+
         {/* Stats */}
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div className="flex flex-col items-center p-2 bg-muted rounded-md">
@@ -127,7 +147,7 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
             <span className="text-xs">Packed</span>
           </div>
         </div>
-        
+
         {/* Budget Info */}
         {itinerary.totalEstimatedBudget && (
           <div className="mb-4 p-2 bg-amber-50 rounded-md border border-amber-200">
@@ -140,13 +160,13 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
             )}
           </div>
         )}
-        
+
         {/* Actions */}
         <div className="flex justify-between items-center mt-auto">
           <Button variant="outline" size="sm" asChild>
             <a href={`/itineraries/${itinerary._id}`}>View Details</a>
           </Button>
-          
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -154,10 +174,11 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>Edit</DropdownMenuItem>
+              <DropdownMenuItem> <a href={`/itineraries/${itinerary._id}/edit`}>Edit</a></DropdownMenuItem>
               <DropdownMenuItem>Duplicate</DropdownMenuItem>
               <DropdownMenuItem>Share</DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+              <DropdownMenuItem className="text-destructive" onClick={handleDelete}
+                disabled={isDeleting}> {isDeleting ? "Deleting..." : "Delete"}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

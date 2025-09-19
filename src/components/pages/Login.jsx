@@ -39,9 +39,9 @@ export default function Login() {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Left Side (Image / Video Background) */}
-      <div className="hidden lg:flex w-1/2 relative items-center justify-center overflow-hidden">
+      <div className="hidden lg:flex w-1/2 flex-col relative items-center justify-center overflow-hidden">
         <img
-          src="/travel-bg.jpg"
+          src="src/assets/images/Background/paragliding.jpg"
           alt="Travel Background"
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -54,7 +54,9 @@ export default function Login() {
             Join TripClips and explore the world through travel vlogs & clips.
           </p>
         </div>
-      </div>
+         <span className="text-white opacity-50 absolute bottom-0 z-10 px-8"><a href="https://www.pexels.com/photo/man-on-parachute-over-blue-sea-2127789/" target="_blank">Photo by Gül Işık</a></span>
+
+             </div>
 
       {/* Right Side (Form) */}
       <div className="flex w-full lg:w-1/2 items-center justify-center p-8 bg-card dark:bg-card/95">

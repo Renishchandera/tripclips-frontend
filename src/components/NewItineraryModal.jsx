@@ -13,6 +13,7 @@ import { Textarea } from "./ui/textarea";
 import { Badge } from "./ui/badge";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Switch } from "./ui/switch";
+import api from "../components/utils/axiosInstance";
 
 export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
   const [formData, setFormData] = useState({
@@ -48,21 +49,11 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
           estimatedBudget: 0
         }));
       }
+      console.log(finalData);
+      const response = await api.post('/itineraries', finalData);
       
-      const response = await fetch('/api/itineraries', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(finalData),
-      });
-      
-      if (response.ok) {
-        const newItinerary = await response.json();
+        const newItinerary = await response.data;
         onItineraryCreated(newItinerary);
-      } else {
-        console.error('Failed to create itinerary');
-      }
     } catch (error) {
       console.error('Error creating itinerary:', error);
     }

@@ -1,6 +1,6 @@
 import { Input } from "./ui/input";
 import Comment from "./Comment";
-import { Send } from "lucide-react";
+import { LucidePlaneLanding, Plane, PlaneIcon, PlaneLanding, PlaneTakeoffIcon, Send, SendHorizonalIcon } from "lucide-react";
 import { Button } from "./ui/button";
 import { useState, useRef, useEffect } from "react";
 import useComments from "./hooks/useComments";
@@ -39,7 +39,9 @@ export default function VideoComments({ videoId, user }) {
     <section className="bg-card/60 border border-border rounded-xl p-4 space-y-4">
       {/* input */}
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-muted flex-shrink-0" aria-hidden></div>
+        <div className="w-10 h-10 rounded-full bg-muted flex-shrink-0" aria-hidden>
+          <img src={user?.avatarUrl ? user?.avatarUrl : ""} alt="user"/>
+        </div>
         <div className="flex-1">
           <div className="flex gap-2">
             <Input
@@ -52,7 +54,9 @@ export default function VideoComments({ videoId, user }) {
               <Send size={16} />
               <span className="hidden sm:inline">Post</span>
             </Button>
+            
           </div>
+          <span className="text-gray-400 text-sm"> Keep our community vibes positive ✨</span>
         </div>
       </div>
 
