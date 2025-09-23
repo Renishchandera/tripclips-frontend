@@ -1,42 +1,72 @@
 import Navbar from "./navigation/Navbar";
-import { Settings, UserPlus } from "lucide-react";
+import { Settings, UserPlus, Crown } from "lucide-react";
+import { useLocation } from "react-router";
 
-const navButtons1 = [
-  { navigationName: "Explore", iconName: "Earth", path: "/" },
-  { navigationName: "Subscriptions", iconName: "CalendarHeart", path: "/subscriptions" },
-  { navigationName: "View Places", iconName: "GalleryThumbnails", path: "/" },
-
+// Centralized navigation configuration
+const navigationConfig = [
+  {
+    sectionName: "Wander With World",
+    navButtons: [
+      { navigationName: "Explore", iconName: "Earth", path: "/" },
+      { navigationName: "Subscriptions", iconName: "CalendarHeart", path: "/subscriptions" },
+      { navigationName: "View Places", iconName: "GalleryThumbnails", path: "/places" },
+    ]
+  },
+  {
+    sectionName: "Your World",
+    navButtons: [
+      { navigationName: "Your Trail", iconName: "User", path: "/my-trail" },
+      { navigationName: "Itineraries", iconName: "CalendarHeart", path: "/itineraries" },
+      { navigationName: "Saved Videos", iconName: "LucideGalleryHorizontalEnd", path: "/saved" },
+    ]
+  }
 ];
 
-const navButtons2 = [
-  { navigationName: "Your Trail", iconName: "User", path: "/my-trail" },
-  { navigationName: "Itineraries", iconName: "CalendarHeart", path: "/itineraries" },
-  { navigationName: "Saved Videos", iconName: "LucideGalleryHorizontalEnd", path: "/saved" },
+// Footer navigation items
+const footerNavItems = [
+  { name: "Settings", icon: Settings, path: "/settings" },
+  { name: "Upgrade Account", icon: UserPlus, path: "/upgrade", premium: true }
 ];
 
 export default function Sidebar() {
+  const location = useLocation();
+
   return (
-    <aside className="tcdAppSidebar">
+    <aside className="tcdAppSidebar flex flex-col h-full">
       {/* Scrollable nav section */}
-      <div className="sidebar-nav">
-        <Navbar navbarName="Wander With World" navButtons={navButtons1} vertical />
-        <Navbar navbarName="Your World" navButtons={navButtons2} vertical />
+      <div className="sidebar-nav flex-1 overflow-y-auto">
+        {navigationConfig.map((section, index) => (
+          <Navbar 
+            key={section.sectionName}
+            navbarName={section.sectionName}
+            navButtons={section.navButtons}
+            vertical
+          />
+        ))}
       </div>
 
-      {/* Footer always visible */}
-      <div className="sidebar-footer">
-        <a
-          href="/settings"
-          className="flex items-center gap-2 text-sm font-medium text-foreground hover:bg-muted-foreground/30 px-2 py-1 rounded-md transition-colors"
-        >
-          <Settings size={20} /> Settings
-        </a>
-        <a
-          href="/upgrade"
-          className="flex items-center gap-2 text-sm font-medium text-primary hover:bg-primary-foreground px-2 py-1 rounded-md transition-colors"
-        >
-          <UserPlus size={20} /> Upgrade Account
-        </a>
+      {/* Fixed footer */}
+      <div className="sidebar-footer border-t border-border pt-3 mt-auto">
+        {footerNavItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = location.pathname === item.path;
+          
+          return (
+            <a
+              key={item.name}
+              href={item.path}
+              className={`flex items-center gap-2 text-sm font-medium px-2 py-2 rounded-md transition-colors mb-1 last:mb-0 ${
+                isActive
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-foreground hover:bg-muted-foreground/30'
+              } ${item.premium ? 'text-amber-600 hover:bg-amber-50' : ''}`}
+            >
+              <Icon size={18} />
+              {item.name}
+              {item.premium && <Crown size={14} className="ml-auto" />}
+            </a>
+          );
+        })}
       </div>
     </aside>
   );

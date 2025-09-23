@@ -16,7 +16,7 @@ import {
   Draggable,
 } from "@hello-pangea/dnd";
 import api from "./utils/axiosInstance";
-import { toast } from "sonner";
+import { Toaster, toast } from "sonner";
 import ActivityManagement from "./ActivityManagement";
 
 export default function DayManagement({ days, itineraryId, onUpdate }) {
@@ -57,7 +57,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
     try {
       await api.delete(`/itineraries/${itineraryId}/days/${dayId}`);
       onUpdate();
-      toast.success("Day deleted successfully");
+
     } catch (error) {
       console.error('Error deleting day:', error);
       toast.error("Failed to delete day");
@@ -208,6 +208,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
           )}
         </Droppable>
       </DragDropContext>
+      <Toaster position="bottom-right" richColors/>
     </div>
   );
 }

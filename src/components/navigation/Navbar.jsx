@@ -9,16 +9,16 @@ export default function Navbar({ navButtons, navbarName, vertical = true }) {
           {navbarName}
         </h3>
       )}
-      <div className={`flex ${vertical ? "flex-col gap-1" : "flex-row gap-3 flex-wrap"}`}>
-        {navButtons.map((btnInfo, i) => (
+      <nav className={`flex ${vertical ? "flex-col gap-1" : "flex-row gap-3 flex-wrap"}`}>
+        {navButtons.map((btnInfo, index) => (
           <NavButton
-            key={i}
+            key={`${btnInfo.navigationName}-${index}`}
             navigationName={btnInfo.navigationName}
             iconName={btnInfo.iconName}
             path={btnInfo.path}
           />
         ))}
-      </div>
+      </nav>
     </section>
   );
 }

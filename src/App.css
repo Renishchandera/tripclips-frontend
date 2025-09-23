@@ -1,4 +1,3 @@
-
 /* AppLayout.css */
 
 /* Variables (adjust as needed) */
@@ -20,7 +19,7 @@
   border-right: 1px solid var(--border);
   touch-action: pan-y; /* vertical scroll allowed */
   overscroll-behavior: contain; /* prevent scroll leak */
-  z-index: 100;
+  z-index: 40; /* Increased z-index for mobile */
 }
 
 /* Make nav section scrollable but keep footer fixed */
@@ -44,11 +43,23 @@
 /* Main Content */
 .tcdAppMainContent {
   margin-top: var(--tcd-app-topbar-height);
-  margin-left: var(--tcd-app-sidebar-width);
+  margin-left: 0;
   padding: 1rem;
   height: calc(100vh - var(--tcd-app-topbar-height));
-  overflow-y: auto; /* only main content scrolls */
+  overflow-y: auto;
   touch-action: pan-y;
+  transition: margin-left 0.3s ease-in-out;
+}
+
+/* Desktop styles */
+@media (min-width: 768px) {
+  .tcdAppMainContent {
+    margin-left: var(--tcd-app-sidebar-width);
+  }
+  
+  .tcdAppSidebar {
+    transform: translateX(0) !important; /* Override mobile transform */
+  }
 }
 
 /* Topbar */
@@ -58,12 +69,18 @@
   left: 0;
   right: 0;
   height: var(--tcd-app-topbar-height);
-  z-index: 200;
+  z-index: 50; /* Higher than sidebar */
   background-color: var(--background);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  padding: 0 1.5rem;
+  padding: 0 1rem;
+}
+
+@media (min-width: 768px) {
+  .tcdAppTopbar {
+    padding: 0 1.5rem;
+  }
 }
 
 /* Video Player */
@@ -71,4 +88,15 @@
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* Mobile overlay */
+.mobile-sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 30;
 }

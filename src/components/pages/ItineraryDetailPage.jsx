@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui
 import { Badge } from "../ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Calendar, MapPin, Users, Eye, ArrowLeft, Edit, Share, Trash2, Luggage } from "lucide-react";
-import { toast } from "sonner";
+import { toast, Toaster } from "sonner";
 import api from "../utils/axiosInstance";
 import DayManagement from "../DayManagement";
 import PackingList from "../PackingList";
@@ -204,6 +204,7 @@ export default function ItineraryDetailPage() {
           </Card>
         </TabsContent>
       </Tabs>
+      <Toaster richColors position="bottom-right"/>
     </div>
   );
 }

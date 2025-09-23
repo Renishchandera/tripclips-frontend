@@ -18,7 +18,7 @@ export default function Topbar() {
   const handleSearch = (e) => {
     e.preventDefault();
     if (query.trim()) {
-      navigate(`/explore?q=${encodeURIComponent(query)}`);
+      navigate(`/search/?q=${encodeURIComponent(query)}`);
     }
   };
 

@@ -14,6 +14,7 @@ import { Badge } from "./ui/badge";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Switch } from "./ui/switch";
 import api from "../components/utils/axiosInstance";
+import { toast } from "sonner";
 
 export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
   const [formData, setFormData] = useState({
@@ -34,11 +35,11 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     try {
       // If user wants to add initial days, create placeholder days
       let finalData = { ...formData };
-      
+
       if (addInitialDays && formData.startDate && formData.endDate) {
         const daysDiff = Math.ceil((new Date(formData.endDate) - new Date(formData.startDate)) / (1000 * 60 * 60 * 24));
         finalData.days = Array.from({ length: daysDiff }, (_, i) => ({
@@ -51,11 +52,13 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
       }
       console.log(finalData);
       const response = await api.post('/itineraries', finalData);
-      
-        const newItinerary = await response.data;
-        onItineraryCreated(newItinerary);
+
+      const newItinerary = await response.data;
+      onItineraryCreated(newItinerary);
+      toast.success("New Itinerary Created Succesfully!");
     } catch (error) {
       console.error('Error creating itinerary:', error);
+      toast.error("Error creating itinerary");
     }
   };
 
@@ -76,7 +79,10 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
     }));
   };
 
-  const nextStep = () => {
+  const nextStep = (e) => {
+     if (e) {
+    e.preventDefault(); // Prevent form submission
+  }
     // Validate required fields for current step
     if (step === 1 && (!formData.title || !formData.startDate || !formData.endDate)) {
       return;
@@ -99,7 +105,7 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
             {step === 1 ? "Start with the basic information about your trip" : "Add more details to personalize your itinerary"}
           </DialogDescription>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           {/* Step 1: Basic Information */}
           {step === 1 && (
@@ -110,22 +116,22 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
                   id="title"
                   placeholder="e.g., Summer Europe Adventure"
                   value={formData.title}
-                  onChange={(e) => setFormData({...formData, title: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   required
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea
                   id="description"
                   placeholder="Describe your trip..."
                   value={formData.description}
-                  onChange={(e) => setFormData({...formData, description: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
                 />
               </div>
-              
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Start Date *</Label>
@@ -150,13 +156,13 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
                       <Calendar
                         mode="single"
                         selected={formData.startDate}
-                        onSelect={(date) => setFormData({...formData, startDate: date})}
+                        onSelect={(date) => setFormData({ ...formData, startDate: date })}
                         initialFocus
                       />
                     </PopoverContent>
                   </Popover>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label>End Date *</Label>
                   <Popover>
@@ -180,7 +186,7 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
                       <Calendar
                         mode="single"
                         selected={formData.endDate}
-                        onSelect={(date) => setFormData({...formData, endDate: date})}
+                        onSelect={(date) => setFormData({ ...formData, endDate: date })}
                         initialFocus
                         disabled={{ before: formData.startDate }}
                       />
@@ -213,7 +219,7 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
-                
+
                 {formData.destinations.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
                     {formData.destinations.map((dest, index) => (
@@ -232,17 +238,17 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
                   </div>
                 )}
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="travelGroup">Traveling With</Label>
                 <Input
                   id="travelGroup"
                   placeholder="e.g., Family, Friends, Solo"
                   value={formData.travelGroup}
-                  onChange={(e) => setFormData({...formData, travelGroup: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, travelGroup: e.target.value })}
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="totalEstimatedBudget">Estimated Budget ($)</Label>
                 <Input
@@ -250,15 +256,15 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
                   type="number"
                   placeholder="0.00"
                   value={formData.totalEstimatedBudget}
-                  onChange={(e) => setFormData({...formData, totalEstimatedBudget: parseFloat(e.target.value) || 0})}
+                  onChange={(e) => setFormData({ ...formData, totalEstimatedBudget: parseFloat(e.target.value) || 0 })}
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label>Visibility</Label>
-                <RadioGroup 
-                  value={formData.visibility} 
-                  onValueChange={(value) => setFormData({...formData, visibility: value})}
+                <RadioGroup
+                  value={formData.visibility}
+                  onValueChange={(value) => setFormData({ ...formData, visibility: value })}
                   className="flex flex-col space-y-2"
                 >
                   <div className="flex items-center space-x-2">
@@ -281,7 +287,7 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
                   </div>
                 </RadioGroup>
               </div>
-              
+
               <div className="flex items-center justify-between space-x-2 py-2">
                 <Label htmlFor="addInitialDays" className="flex flex-col space-y-1">
                   <span>Create empty days for my trip</span>
@@ -297,7 +303,7 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
               </div>
             </>
           )}
-          
+
           <div className="flex justify-between gap-3 pt-4">
             {step > 1 ? (
               <Button type="button" variant="outline" onClick={prevStep}>
@@ -308,7 +314,7 @@ export default function NewItineraryModal({ closeModal, onItineraryCreated }) {
                 Cancel
               </Button>
             )}
-            
+
             {step < 2 ? (
               <Button type="button" onClick={nextStep}>
                 Continue

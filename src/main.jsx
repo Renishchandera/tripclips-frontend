@@ -23,6 +23,7 @@ import { ThemeProvider } from './components/Settings/ThemeProvider';
 import ItineraryDetailPage from './components/pages/ItineraryDetailPage';
 import EditItineraryPage from './components/pages/EditItineraryPage';
 import { Component } from 'lucide-react';
+import PlacePage from './components/pages/PlacePage';
 
 const router = createBrowserRouter([
   {
@@ -57,6 +58,14 @@ const router = createBrowserRouter([
           }
         ]
       },
+      {path: "places",
+        children: [
+          {index: true, element: <div className='container mx-auto py-6 px-4'>Select a place to view details.</div>},
+          {path: ":placeId", Component: PlacePage}
+        ]
+
+      }
+      ,
       {path: "settings", Component: SettingsPage},
       {path: "upload", Component: UploadPage}
     ]

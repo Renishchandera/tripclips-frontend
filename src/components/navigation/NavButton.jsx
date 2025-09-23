@@ -3,6 +3,7 @@ import {
   CalendarHeart, LucideGalleryHorizontalEnd, Settings,
   User, GalleryThumbnails
 } from 'lucide-react';
+import { useLocation } from 'react-router';
 
 const icons = {
   Earth,
@@ -20,14 +21,28 @@ const icons = {
 };
 
 export default function NavButton({ navigationName, path, iconName }) {
+  const location = useLocation();
   const Icon = icons[iconName] || Earth;
-
+  
+  // Check if current path matches the nav button path
+  const isActive = location.pathname === path;
+  
+  // Handle nested routes - if you want parent routes to highlight when child is active
+  // const isActive = location.pathname.startsWith(path) && path !== '/';
+  
   return (
     <a
       href={path}
-      className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-foreground hover:bg-muted transition-colors"
+      className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+        isActive 
+          ? 'bg-secondary text-secondary-foreground shadow-sm' 
+          : 'text-foreground hover:bg-muted'
+      }`}
     >
-      <Icon size={20} className="text-muted-foreground" />
+      <Icon 
+        size={20} 
+        className={isActive ? 'text-secondary-foreground' : 'text-muted-foreground'} 
+      />
       {navigationName && <span>{navigationName}</span>}
     </a>
   );

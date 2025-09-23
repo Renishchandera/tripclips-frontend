@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import api from "../components/utils/axiosInstance";
+import { toast, Toaster } from "sonner";
 
 export default function SubscribeButton({ channelId, initialSubscribed }) {
   const [subscribed, setSubscribed] = useState(initialSubscribed);
@@ -19,6 +20,7 @@ export default function SubscribeButton({ channelId, initialSubscribed }) {
           }
         } catch (e) {
           console.error(e.message);
+          toast.error(e.message);
           // rollback on error
           setSubscribed(prev);
         }
@@ -29,6 +31,7 @@ export default function SubscribeButton({ channelId, initialSubscribed }) {
   }, [channelId]);
 
   return (
+    <>
     <Button variant={subscribed ? "outline" : "default"}
       onClick={handleSubscribe}
       className={`px-4 py-2 rounded-lg transition ${
@@ -38,6 +41,9 @@ export default function SubscribeButton({ channelId, initialSubscribed }) {
       }`}
     >
       {subscribed ? "Subscribed" : "Subscribe"}
+
     </Button>
+    <Toaster position="botton-right" richColors closeButton/>
+    </>
   );
 }
