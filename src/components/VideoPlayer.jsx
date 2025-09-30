@@ -80,8 +80,8 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (!videoRef.current) return;
-      
-      switch(e.key) {
+
+      switch (e.key) {
         case ' ':
           e.preventDefault();
           togglePlay();
@@ -158,9 +158,9 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
   }, [isPlaying, showControls]);
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      className="relative w-full bg-black group rounded-lg overflow-hidden shadow-xl"
+      className="relative w-full bg-black group rounded-lg overflow-hidden shadow-xl max-w-4xl mx-auto aspect-video"      
       onMouseMove={() => setShowControls(true)}
       onMouseLeave={() => {
         if (isPlaying) setShowControls(false);
@@ -171,11 +171,13 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
         ref={videoRef}
         src={url}
         poster={poster}
-        className="w-full h-full object-contain"
+        // className="w-full h-full object-contain"
+       // className="w-full h-full object-scale-down"
+        className="w-full h-full object-cover"
         onClick={togglePlay}
         {...props}
       />
-      
+
       {/* Loading Indicator */}
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50">
@@ -191,20 +193,20 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
       )}
 
       {/* Controls Overlay */}
-      <div 
+      <div
         className={`absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 ${showControls ? 'opacity-100' : ''}`}
       >
         {/* Progress Bar */}
-        <div 
+        <div
           ref={progressRef}
           className="absolute top-0 left-0 right-0 h-1 bg-gray-700 cursor-pointer"
           onClick={handleProgressClick}
         >
-          <div 
+          <div
             className="absolute top-0 left-0 h-full bg-blue-500 transition-all"
             style={{ width: `${(currentTime / duration) * 100}%` }}
           />
-          <div 
+          <div
             className="absolute top-0 left-0 h-full bg-gray-500 opacity-50 transition-all"
             style={{ width: `${(buffered / duration) * 100}%` }}
           />
@@ -230,14 +232,14 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
 
           {/* Control Buttons */}
           <div className="flex items-center space-x-4">
-            <button 
+            <button
               className="text-white hover:text-blue-400 transition-colors"
               onClick={togglePlay}
             >
               {isPlaying ? <Pause size={20} /> : <Play size={20} />}
             </button>
 
-            <button 
+            <button
               className="text-white hover:text-blue-400 transition-colors"
               onClick={toggleMute}
             >
@@ -255,11 +257,11 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
             />
 
             <div className="flex-1 mx-2">
-              <div 
+              <div
                 className="h-1 bg-gray-600 rounded-full cursor-pointer"
                 onClick={handleProgressClick}
               >
-                <div 
+                <div
                   className="h-1 bg-blue-500 rounded-full transition-all"
                   style={{ width: `${(currentTime / duration) * 100}%` }}
                 />
@@ -267,7 +269,7 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
             </div>
 
             <div className="relative">
-              <button 
+              <button
                 className="text-white hover:text-blue-400 transition-colors"
                 onClick={() => setShowSettings(!showSettings)}
               >
@@ -294,7 +296,7 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
               )}
             </div>
 
-            <button 
+            <button
               className="text-white hover:text-blue-400 transition-colors"
               onClick={() => {
                 if (videoRef.current) {
@@ -307,7 +309,7 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
               <RotateCcw size={20} />
             </button>
 
-            <button 
+            <button
               className="text-white hover:text-blue-400 transition-colors"
               onClick={toggleFullscreen}
             >

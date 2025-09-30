@@ -26,17 +26,7 @@ export default function PlacePage() {
   }
 
   if (error || !place) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-3" />
-          <h2 className="text-2xl font-bold text-foreground mb-2">Place Not Found</h2>
-          <p className="text-muted-foreground">
-            {error || 'The place you are looking for does not exist.'}
-          </p>
-        </div>
-      </div>
-    );
+    throw new Error("Failed to load place details: " + (error || "Place not found"));
   }
 
   return (

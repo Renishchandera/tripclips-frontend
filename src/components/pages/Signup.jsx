@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Logo from "../Logo";
 
 export default function SignUp() {
   const [username, setName] = useState("");
@@ -62,6 +63,11 @@ export default function SignUp() {
       {/* Right Side (Form) */}
       <div className="flex w-full lg:w-1/2 items-center justify-center p-8 bg-card dark:bg-card/95">
         <div className="w-full max-w-md animate-fadeIn">
+           {/* Logo */}
+          <div className="text-center mb-8">
+            <Logo size="lg" className="justify-center" />
+          </div>
+
           <h2 className="text-3xl font-bold text-center text-primary mb-2">
             Create Your Account
           </h2>

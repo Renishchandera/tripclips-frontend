@@ -1,7 +1,7 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-
+import Logo from "../Logo";
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -47,6 +47,8 @@ export default function Login() {
         />
         <div className="absolute inset-0 bg-black/40 dark:bg-black/50"></div>
         <div className="relative z-10 text-center text-white px-8">
+          
+
           <h1 className="text-4xl font-extrabold drop-shadow-lg">
             Share Your Travel Stories ✈️
           </h1>
@@ -61,6 +63,10 @@ export default function Login() {
       {/* Right Side (Form) */}
       <div className="flex w-full lg:w-1/2 items-center justify-center p-8 bg-card dark:bg-card/95">
         <div className="w-full max-w-md animate-fadeIn">
+           {/* Logo */}
+          <div className="text-center mb-8">
+            <Logo size="lg" className="justify-center" />
+          </div>
           <h2 className="text-3xl font-bold text-center text-primary mb-2">
             Welcome Back
           </h2>

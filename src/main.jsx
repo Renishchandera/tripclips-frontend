@@ -24,6 +24,7 @@ import ItineraryDetailPage from './components/pages/ItineraryDetailPage';
 import EditItineraryPage from './components/pages/EditItineraryPage';
 import { Component } from 'lucide-react';
 import PlacePage from './components/pages/PlacePage';
+import SearchResultsPage from './components/pages/SearchResultsPage';
 
 const router = createBrowserRouter([
   {
@@ -33,11 +34,18 @@ const router = createBrowserRouter([
       { index: true, element: <ExploreContent/>,
         loader: ExplorePageLoader
       },
+      {
+        path: "search", element: <SearchResultsPage/>,
+      }
+      ,
       { path: "video/:videoid", Component: VideoPlayerPage,
         loader: VideoPlayerPageLoader,
         errorElement: <ErrorPage/>
       },
-      { path: "trail/:trailId?", Component: TrailPage},
+      { path: "trail/:trailId",
+         Component: TrailPage,
+        errorElement: <ErrorPage/>
+        },
       {path: "subscriptions", Component: SubscriptionsPage},
       {path: "saved", Component: SavedVideosPage},
       {path: "my-trail", Component: UserTrailPage},
@@ -60,9 +68,11 @@ const router = createBrowserRouter([
       },
       {path: "places",
         children: [
-          {index: true, element: <div className='container mx-auto py-6 px-4'>Select a place to view details.</div>},
+         // {index: true, Component: ExlorePlacesPage},
+         {index: true, element: <div className='container mx-auto py-6 px-4'>Explore Places Page - Coming Soon!</div>},
           {path: ":placeId", Component: PlacePage}
-        ]
+        ],
+        errorElement: <ErrorPage/>
 
       }
       ,

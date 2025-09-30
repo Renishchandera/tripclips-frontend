@@ -3,7 +3,8 @@
 /* Variables (adjust as needed) */
 :root {
   --tcd-app-topbar-height: 60px;
-  --tcd-app-sidebar-width: 16rem; /* 64 in tailwind */
+  --tcd-app-sidebar-width: 16rem;
+  /* 64 in tailwind */
 }
 
 /* Sidebar */
@@ -17,9 +18,12 @@
   flex-direction: column;
   background-color: var(--background);
   border-right: 1px solid var(--border);
-  touch-action: pan-y; /* vertical scroll allowed */
-  overscroll-behavior: contain; /* prevent scroll leak */
-  z-index: 40; /* Increased z-index for mobile */
+  touch-action: pan-y;
+  /* vertical scroll allowed */
+  overscroll-behavior: contain;
+  /* prevent scroll leak */
+  z-index: 40;
+  /* Increased z-index for mobile */
 }
 
 /* Make nav section scrollable but keep footer fixed */
@@ -56,9 +60,10 @@
   .tcdAppMainContent {
     margin-left: var(--tcd-app-sidebar-width);
   }
-  
+
   .tcdAppSidebar {
-    transform: translateX(0) !important; /* Override mobile transform */
+    transform: translateX(0) !important;
+    /* Override mobile transform */
   }
 }
 
@@ -69,7 +74,8 @@
   left: 0;
   right: 0;
   height: var(--tcd-app-topbar-height);
-  z-index: 50; /* Higher than sidebar */
+  z-index: 50;
+  /* Higher than sidebar */
   background-color: var(--background);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -100,3 +106,5 @@
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 30;
 }
+
+

@@ -18,7 +18,7 @@ export default function Topbar() {
   const handleSearch = (e) => {
     e.preventDefault();
     if (query.trim()) {
-      navigate(`/search/?q=${encodeURIComponent(query)}`);
+      navigate(`/search?q=${encodeURIComponent(query)}`);
     }
   };
 
@@ -38,16 +38,19 @@ export default function Topbar() {
         onSubmit={handleSearch}
         className="flex-1 max-w-xl mx-6 hidden md:flex items-center justify-center"
       >
-        <div className="relative w-full flex items-center justify-center">
+        <div className="relative w-full max-w-md">
           <Input
             type="text"
             placeholder="Search travel videos, places..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-card ..."
+            className="w-full bg-card pr-10" // Added right padding for the icon
           />
-          <button type="submit">
-            <Search className="absolute right-3 top-1/2 ..." size={22} />
+          <button 
+            type="submit"
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+          >
+            <Search size={20} />
           </button>
         </div>
       </form>

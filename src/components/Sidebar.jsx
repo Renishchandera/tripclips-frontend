@@ -24,8 +24,10 @@ const navigationConfig = [
 
 // Footer navigation items
 const footerNavItems = [
-  { name: "Settings", icon: Settings, path: "/settings" },
-  { name: "Upgrade Account", icon: UserPlus, path: "/upgrade", premium: true }
+    { name: "Settings", icon: Settings, path: "/settings" },
+    { name: "Upgrade Account", icon: UserPlus, path: "/upgrade", premium: true },
+
+
 ];
 
 export default function Sidebar() {
@@ -46,7 +48,7 @@ export default function Sidebar() {
       </div>
 
       {/* Fixed footer */}
-      <div className="sidebar-footer border-t border-border pt-3 mt-auto">
+      <div className="sidebar-footer border-t border-border pt-3 mt-auto mb-12">
         {footerNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;

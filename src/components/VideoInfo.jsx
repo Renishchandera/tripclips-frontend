@@ -14,6 +14,8 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import SubscribeButton from "./SubscribeButton";
 import LikeButton from "./LikeButton";
+import { useState, useRef, useEffect } from "react";
+import { toast } from "sonner";
 
 dayjs.extend(relativeTime);
 
@@ -32,14 +34,131 @@ const videoInfo =
   channelImageUrl: import("../assets/images/TestThumbnails/tbnl1.jpg"),
 };
 
-
 export default function VideoInfo({ video, ...props }) {
-  // keep existing static fallback so logic remains the same as your original
-  
+  const [showShareOptions, setShowShareOptions] = useState(false);
+  const shareContainerRef = useRef(null);
+  const timeoutRef = useRef(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (shareContainerRef.current && !shareContainerRef.current.contains(event.target)) {
+        setShowShareOptions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    const shareTitle = video?.title || 'Check out this travel video on TripClips';
+    const shareText = video?.description ? `${video.description.substring(0, 100)}...` : 'Amazing travel content on TripClips';
+
+    // Check if Web Share API is supported
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: shareUrl,
+        });
+        toast.success('Shared successfully!');
+      } catch (error) {
+        // User canceled the share or there was an error
+        if (error.name !== 'AbortError') {
+          console.error('Error sharing:', error);
+        }
+      }
+    } else {
+      // Fallback: Copy to clipboard
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success('Link copied to clipboard!');
+      } catch (err) {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = shareUrl;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        toast.success('Link copied to clipboard!');
+      }
+    }
+    setShowShareOptions(false);
+  };
+
+  const handleMouseEnter = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    setShowShareOptions(true);
+  };
+
+  const handleMouseLeave = () => {
+    timeoutRef.current = setTimeout(() => {
+      setShowShareOptions(false);
+    }, 150); // Small delay to allow moving to dropdown
+  };
+
+  const shareOptions = [
+    {
+      name: 'Copy Link',
+      action: async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          toast.success('Link copied to clipboard!');
+        } catch (err) {
+          const textArea = document.createElement('textarea');
+          textArea.value = window.location.href;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          toast.success('Link copied to clipboard!');
+        }
+        setShowShareOptions(false);
+      },
+      icon: '🔗'
+    },
+    {
+      name: 'Share to Twitter',
+      action: () => {
+        const text = encodeURIComponent(`Check out this amazing travel video: ${video?.title || ''}`);
+        const url = encodeURIComponent(window.location.href);
+        window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+        setShowShareOptions(false);
+      },
+      icon: '🐦'
+    },
+    {
+      name: 'Share to Facebook',
+      action: () => {
+        const url = encodeURIComponent(window.location.href);
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+        setShowShareOptions(false);
+      },
+      icon: '📘'
+    },
+    {
+      name: 'Share via Email',
+      action: () => {
+        const subject = encodeURIComponent(video?.title || 'Check out this travel video');
+        const body = encodeURIComponent(`I found this amazing travel video on TripClips:\n\n${video?.description || ''}\n\nWatch it here: ${window.location.href}`);
+        window.open(`mailto:?subject=${subject}&body=${body}`);
+        setShowShareOptions(false);
+      },
+      icon: '📧'
+    }
+  ];
 
   return (
     <section
-      className="bg-card/60 dark:bg-card/70 border border-border rounded-xl p-5 space-y-4"
+      className="bg-card/60 dark:bg-card/70 border border-border rounded-xl p-5 space-y-4 relative"
       {...props}
     >
       {/* Title */}
@@ -74,7 +193,6 @@ export default function VideoInfo({ video, ...props }) {
               );
             })
           }
-
         </div>
       </div>
 
@@ -84,13 +202,40 @@ export default function VideoInfo({ video, ...props }) {
       <div className="flex items-center justify-start gap-4">
         <LikeButton likedByUser={video?.likedByUser} initialLikesCount={video?.likesCount} videoId={video?._id}/>
 
-        <button
-          aria-label="Share"
-          className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition"
-        >
-          <ShareIcon size={18} />
-          <span className="text-sm">Share</span>
-        </button>
+        <div className="relative" ref={shareContainerRef}>
+          <button
+            aria-label="Share"
+            onClick={handleShare}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition"
+          >
+            <ShareIcon size={18} />
+            <span className="text-sm">Share</span>
+          </button>
+
+          {/* Share Options Dropdown */}
+          {showShareOptions && (
+            <div 
+              className="absolute top-full left-0 mt-2 w-48 bg-background border border-border rounded-lg shadow-lg z-10"
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+            >
+              <div className="p-2 space-y-1">
+                {shareOptions.map((option, index) => (
+                  <button
+                    key={index}
+                    onClick={option.action}
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-muted/50 transition-colors text-left"
+                  >
+                    <span className="text-base">{option.icon}</span>
+                    <span>{option.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         <button
           aria-label="Save"
@@ -113,11 +258,11 @@ export default function VideoInfo({ video, ...props }) {
           />
           <div className="flex flex-col text-sm">
             <span className="font-medium">{video?.uploadedBy.username}</span>
-            <span className="text-xs text-muted-foreground">Trail • {videoInfo.viewsCount ? `${Math.round(videoInfo.viewsCount / 1000)}k followers` : ""}</span>
+            <span className="text-xs text-muted-foreground">Trail • {video.uploadedBy.subscribersCount ? `${Math.round(video.uploadedBy.subscribersCount)} subscribers` : ""}</span>
           </div>
         </NavLink>
 
-          <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser}/>
+        <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser} isCurrentUser={false}/>
       </div>
 
       <VideoDescription description={video?.description} />

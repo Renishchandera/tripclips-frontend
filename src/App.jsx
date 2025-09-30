@@ -3,10 +3,19 @@ import Topbar from './components/Topbar';
 import Sidebar from './components/SideBar';
 import { Outlet } from 'react-router';
 import MainContentStyles from './css/MainContentStyles.module.css';
+import { Toaster } from 'sonner'; // Add this import
+
 
 function App() {
   return (
     <div className="tcd-app bg-background text-primary flex flex-col h-screen">
+      {/* Toaster should be here at the root level */}
+      <Toaster
+        position="bottom-right"
+        richColors
+        closeButton
+        duration={4000}
+      />
       {/* Top Navigation */}
       <Topbar />
 
