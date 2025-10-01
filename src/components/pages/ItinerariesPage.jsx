@@ -164,18 +164,12 @@ export default function ItinerariesPage() {
   const handleItineraryCreated = (newItinerary) => {
     setItinerariesData(prev => [newItinerary, ...prev]);
     setOpenModal(false);
-    toast({
-      title: "Itinerary created successfully!",
-      description: "Your new travel plan has been added."
-    });
+    toast("Itinerary created successfully!");
   };
 
   const handleItineraryDeleted = (deletedId) => {
     setItinerariesData(prev => prev.filter(item => item._id !== deletedId));
-    toast({
-      title: "Itinerary deleted",
-      description: "Your travel plan has been removed."
-    });
+    toast("Itinerary deleted successfully!");
   };
 
   return (

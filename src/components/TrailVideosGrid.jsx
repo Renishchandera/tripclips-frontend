@@ -2,6 +2,7 @@ import VideoItem from "./VideoItem";
 
 export default function TrailVideosGrid({ videos }) {
   // fallback videos for demo
+  console.log("TrailVideosGrid received videos:", videos);
   videos = videos || Array.from({ length: 8 }).map((_, i) => ({
     items: {
       id: `sample${i}`,
@@ -23,7 +24,7 @@ export default function TrailVideosGrid({ videos }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 px-4 md:px-8">
       {videos.map((video, i) => (
-        <VideoItem key={i} videoItemData={video} />
+        <VideoItem key={video?._id || i} video={video} />
       ))}
     </div>
   );

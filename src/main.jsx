@@ -25,6 +25,7 @@ import EditItineraryPage from './components/pages/EditItineraryPage';
 import { Component } from 'lucide-react';
 import PlacePage from './components/pages/PlacePage';
 import SearchResultsPage from './components/pages/SearchResultsPage';
+import ExplorePlacesPage from './components/pages/ExplorePlacesPages';
 
 const router = createBrowserRouter([
   {
@@ -69,7 +70,7 @@ const router = createBrowserRouter([
       {path: "places",
         children: [
          // {index: true, Component: ExlorePlacesPage},
-         {index: true, element: <div className='container mx-auto py-6 px-4'>Explore Places Page - Coming Soon!</div>},
+         {index: true, Component: ExplorePlacesPage},
           {path: ":placeId", Component: PlacePage}
         ],
         errorElement: <ErrorPage/>

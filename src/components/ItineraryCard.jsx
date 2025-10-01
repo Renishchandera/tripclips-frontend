@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import api from "../components/utils/axiosInstance";
+import { Link } from "react-router";
 
 export default function ItineraryCard({ itinerary, totalDays, totalActivities }) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -164,7 +165,7 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities })
         {/* Actions */}
         <div className="flex justify-between items-center mt-auto">
           <Button variant="outline" size="sm" asChild>
-            <a href={`/itineraries/${itinerary._id}`}>View Details</a>
+            <Link to={`/itineraries/${itinerary._id}`}>View Details</Link>
           </Button>
 
           <DropdownMenu>

@@ -121,9 +121,9 @@ export default function SubscriptionsPage() {
             onClick={() => setActiveCategory(cat)}
           >
             {cat}
-            {cat === "New" && filteredVideos.length > 0 && (
+            {/* {cat === "New" && filteredVideos.length > 0 && (
               <span className="ml-1 text-xs">({filteredVideos.length})</span>
-            )}
+            )} */}
           </Button>
         ))}
       </div>

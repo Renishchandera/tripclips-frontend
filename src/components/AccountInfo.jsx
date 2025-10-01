@@ -37,12 +37,12 @@ export default function AccountInfo({ currentUserInfo }) {
           </div>
         </div>
 
-        {/* <div className="space-y-2">
+        <div className="space-y-2">
           <label className="block text-sm font-medium text-muted-foreground">Email</label>
           <div className="p-3 border rounded-md bg-muted/50 text-foreground">
             {currentUserInfo?.email || "user@example.com"}
           </div>
-        </div> */}
+        </div>
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-muted-foreground">Member Since</label>

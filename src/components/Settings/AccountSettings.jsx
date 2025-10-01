@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 import { Label } from "../ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { useUser } from "../hooks/useUser";
+import { useUser } from "../hooks/useUser"; // ✅ Use hook for everything
 import { toast } from "sonner";
 import { useNavigate } from "react-router";
 import {
@@ -18,13 +18,19 @@ import {
   Save,
   X,
   Upload,
-  Eye,
-  EyeOff
 } from "lucide-react";
 import { Loader2 } from "lucide-react";
 
 export default function AccountSettings() {
-  const { user, updateUser, loading: userLoading } = useUser();
+  // ✅ Use hook for ALL operations
+  const { 
+    user, 
+    updateUser, 
+    uploadAvatar, 
+    uploadBanner, 
+    loading: userLoading 
+  } = useUser();
+  
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -36,12 +42,9 @@ export default function AccountSettings() {
   });
 
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [changesMade, setChangesMade] = useState(false);
 
-  
-
-  // FIX: Use useEffect to initialize form when user data loads
+  // Initialize form when user data loads
   useEffect(() => {
     if (user) {
       setFormData({
@@ -100,6 +103,7 @@ export default function AccountSettings() {
     navigate("/logout");
   };
 
+  // ✅ FIXED: Use hook methods for image uploads
   const handleImageUpload = async (field, file) => {
     if (!file) return;
 
@@ -115,11 +119,25 @@ export default function AccountSettings() {
       return;
     }
 
-    // In a real app, you would upload to your server and get back a URL
-    // For now, we'll create a local URL for preview
-    const imageUrl = URL.createObjectURL(file);
-    handleInputChange(field, imageUrl);
-    toast.info(`New ${field === 'avatarUrl' ? 'avatar' : 'banner'} selected`);
+    setLoading(true);
+    try {
+      let result;
+      if (field === 'avatarUrl') {
+        result = await uploadAvatar(file); // ✅ Using hook method
+      } else if (field === 'bannerUrl') {
+        result = await uploadBanner(file); // ✅ Using hook method
+      }
+
+      // The hook automatically updates the user state
+      // So we don't need to manually update formData
+      toast.success(`${field === 'avatarUrl' ? 'Avatar' : 'Banner'} updated successfully! 🎉`);
+    } catch (error) {
+      console.error(`Error uploading ${field}:`, error);
+      const errorMessage = error.response?.data?.message || `Failed to upload ${field}`;
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (userLoading) {
@@ -158,16 +176,16 @@ export default function AccountSettings() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Banner Preview & Upload - SIMPLER FIX */}
+            {/* Banner Preview & Upload */}
             <div className="space-y-3">
               <Label htmlFor="banner-upload" className="text-base font-medium">
                 Channel Banner
               </Label>
               <div className="relative group">
                 <div className="aspect-video w-full rounded-lg border-2 border-dashed border-muted-foreground/25 overflow-hidden bg-muted/30">
-                  {formData.bannerUrl ? (
+                  {user?.bannerUrl ? ( // ✅ Use user state from hook
                     <img
-                      src={formData.bannerUrl}
+                      src={user.bannerUrl}
                       alt="Banner preview"
                       className="w-full h-32 object-cover"
                     />
@@ -184,6 +202,7 @@ export default function AccountSettings() {
                   accept="image/*"
                   className="hidden"
                   onChange={(e) => handleImageUpload('bannerUrl', e.target.files[0])}
+                  disabled={loading}
                 />
 
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
@@ -193,13 +212,15 @@ export default function AccountSettings() {
                     size="sm"
                     className="flex items-center gap-2"
                     onClick={() => document.getElementById('banner-upload').click()}
+                    disabled={loading}
                   >
                     <Upload className="h-4 w-4" />
-                    Change Banner
+                    {loading ? "Uploading..." : "Change Banner"}
                   </Button>
                 </div>
               </div>
             </div>
+
             {/* Avatar Preview & Upload */}
             <div className="space-y-3">
               <Label htmlFor="avatar-upload" className="text-base font-medium">
@@ -208,9 +229,9 @@ export default function AccountSettings() {
               <div className="flex items-center gap-6">
                 <div className="relative group">
                   <div className="w-20 h-20 rounded-full border-4 border-background shadow-lg overflow-hidden bg-muted/30">
-                    {formData.avatarUrl ? (
+                    {user?.avatarUrl ? ( // ✅ Use user state from hook
                       <img
-                        src={formData.avatarUrl}
+                        src={user.avatarUrl}
                         alt="Avatar preview"
                         className="w-full h-full object-cover"
                       />
@@ -231,6 +252,7 @@ export default function AccountSettings() {
                     accept="image/*"
                     className="hidden"
                     onChange={(e) => handleImageUpload('avatarUrl', e.target.files[0])}
+                    disabled={loading}
                   />
                 </div>
                 <div className="flex-1">
@@ -243,6 +265,7 @@ export default function AccountSettings() {
           </CardContent>
         </Card>
 
+        {/* Rest of your component remains the same */}
         {/* Channel Information Section */}
         <Card className="border-2 border-muted/50 hover:border-muted/80 transition-colors">
           <CardHeader className="pb-4">
@@ -256,7 +279,6 @@ export default function AccountSettings() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2">
-              {/* Username */}
               <div className="space-y-3">
                 <Label htmlFor="username" className="text-base font-medium">
                   Username *
@@ -269,12 +291,8 @@ export default function AccountSettings() {
                   className="h-11"
                   required
                 />
-                <p className="text-xs text-muted-foreground">
-                  This will be displayed as your channel name
-                </p>
               </div>
 
-              {/* Website */}
               <div className="space-y-3">
                 <Label htmlFor="website" className="text-base font-medium flex items-center gap-2">
                   <Globe className="h-4 w-4" />
@@ -288,13 +306,9 @@ export default function AccountSettings() {
                   placeholder="https://your-website.com"
                   className="h-11"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Link to your personal website or blog
-                </p>
               </div>
             </div>
 
-            {/* Channel Description */}
             <div className="space-y-3">
               <Label htmlFor="channelDescription" className="text-base font-medium">
                 Channel Description
@@ -307,23 +321,17 @@ export default function AccountSettings() {
                 rows={4}
                 className="resize-none"
               />
-              <p className="text-xs text-muted-foreground">
-                {formData.channelDescription.length}/500 characters
-              </p>
             </div>
           </CardContent>
         </Card>
 
-        {/* Read-only Email Section */}
+        {/* Email Section */}
         <Card className="border-2 border-muted/50 bg-muted/10">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-xl">
               <Mail className="h-5 w-5" />
               Account Information
             </CardTitle>
-            <CardDescription>
-              Secure account details (contact support to change email)
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -337,9 +345,6 @@ export default function AccountSettings() {
                 placeholder="you@example.com"
                 className="h-11 bg-muted/30 opacity-70 cursor-not-allowed"
               />
-              <p className="text-xs text-muted-foreground">
-                Contact support if you need to change your email address
-              </p>
             </div>
           </CardContent>
         </Card>
@@ -389,7 +394,6 @@ export default function AccountSettings() {
         </div>
       </form>
 
-      {/* Changes Indicator */}
       {changesMade && (
         <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground px-4 py-2 rounded-full shadow-lg animate-pulse">
           <div className="flex items-center gap-2 text-sm">

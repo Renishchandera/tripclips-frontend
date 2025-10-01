@@ -1,19 +1,70 @@
-// src/services/userService.js
-import axiosInstance from "../utils/axiosInstance";
+// services/userService.js
+import api from "../utils/axiosInstance";
 
 export const userService = {
     async getCurrentUserInfo() {
-        const response = await axiosInstance.get("/users/profile");
+        const response = await api.get("/users/profile");
         return response.data;
     },
 
-    async updateCurrentUserInfo(updateData) {
-        const response = await axiosInstance.put("/users/profile", updateData);
+    async updateCurrentUserInfo(userData) {
+        const response = await api.put("/users/profile", userData);
+        return response.data;
+    },
+
+    // New image upload methods
+    async uploadAvatar(imageFile) {
+        const formData = new FormData();
+        formData.append('avatar', imageFile);
+
+        const response = await api.post("/users/upload-avatar", formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+        return response.data;
+    },
+
+    async uploadBanner(imageFile) {
+        const formData = new FormData();
+        formData.append('banner', imageFile);
+
+        const response = await api.post("/users/upload-banner", formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+        return response.data;
+    },
+
+    async removeAvatar() {
+        const response = await api.delete("/users/avatar");
+        return response.data;
+    },
+
+    async removeBanner() {
+        const response = await api.delete("/users/banner");
+        return response.data;
+    },
+   //  NEW: Add user video methods
+  async getMyUploadedVideos(page = 1, limit = 12) {
+        const response = await api.get(`/users/uploaded-videos/my-videos?page=${page}&limit=${limit}`);
+        console.log('My uploaded videos response:', response);
+        return response.data;
+    },
+
+    async getUserUploadedVideos(userId, page = 1, limit = 12) {
+        const response = await api.get(`/users/${userId}/uploaded-videos?page=${page}&limit=${limit}`);
+        return response.data;
+    },
+
+    async getUserTrail(identifier) {
+        const response = await api.get(`/users/trail/${identifier}`);
         return response.data;
     },
 
     async getMyTrail() {
-        const response = await axiosInstance.get("/users/my-trail");
+        const response = await api.get("/users/my-trail");
         return response.data;
     }
 };

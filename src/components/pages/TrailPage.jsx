@@ -5,10 +5,40 @@ import TrailHeader from "../TrailHeader";
 import TrailNavTabs from "../TrailNavTabs";
 import TrailVideosGrid from "../TrailVideosGrid";
 import { Loader2 } from "lucide-react";
+import { useUser } from "../hooks/useUser";
+import { useEffect, useState, useCallback } from "react";
 
 export default function TrailPage() {
-  const { trailId } = useParams(); // trailId can be username or user ID
+  const { trailId } = useParams();
   const { trailData, loading, error, isCurrentUser, subscribe, unsubscribe } = useTrail(trailId);
+  const { getUserUploadedVideos } = useUser();
+  const [videos, setVideos] = useState([]);
+  const [videosLoading, setVideosLoading] = useState(true);
+
+  // Memoize the fetchVideos function to prevent infinite re-renders
+  const fetchVideos = useCallback(async () => {
+    if (trailData?._id) {
+      try {
+        setVideosLoading(true);
+        const userVideos = await getUserUploadedVideos(trailData._id);
+        console.log("Fetched videos for trail:", userVideos);
+        setVideos(userVideos || []);
+      } catch (err) {
+        console.error("Failed to fetch videos:", err);
+        setVideos([]);
+      } finally {
+        setVideosLoading(false);
+      }
+    } else {
+      setVideosLoading(false);
+    }
+  }, [trailData?._id]);
+
+  // Fetch videos when trailData is available
+  useEffect(() => {
+    fetchVideos();
+  }, [fetchVideos]);
+
   // Throw error to trigger errorElement
   if (error) {
     throw new Error(`Failed to load trail: ${error}`);
@@ -29,7 +59,6 @@ export default function TrailPage() {
     throw new Error(`Trail not found: ${trailId}`);
   }
 
-
   return (
     <main className="w-full min-h-screen bg-background text-foreground pt-16 overflow-y-auto">
       {/* Header */}
@@ -41,10 +70,17 @@ export default function TrailPage() {
       />
 
       {/* Tabs */}
-      <TrailNavTabs tabs={["Videos", "About"]} />
+      <TrailNavTabs tabs={["Videos"]} />
 
-      {/* Content: For now, only Videos */}
-      <TrailVideosGrid videos={trailData?.videos || []} />
+      {/* Content: Videos Grid */}
+      {videosLoading ? (
+        <div className="flex justify-center items-center py-8">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <span className="ml-2 text-muted-foreground">Loading videos...</span>
+        </div>
+      ) : (
+        <TrailVideosGrid videos={videos} />
+      )}
     </main>
   );
 }

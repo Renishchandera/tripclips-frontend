@@ -53,7 +53,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
 
   const deleteDay = async (dayId) => {
     if (!confirm("Are you sure you want to delete this day?")) return;
-    
+
     try {
       await api.delete(`/itineraries/${itineraryId}/days/${dayId}`);
       onUpdate();
@@ -66,11 +66,16 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
 
   const onDragEnd = async (result) => {
     if (!result.destination) return;
+    
 
     const reorderedDays = Array.from(days);
     const [movedDay] = reorderedDays.splice(result.source.index, 1);
     reorderedDays.splice(result.destination.index, 0, movedDay);
-
+    console.log("=== FRONTEND DEBUG ===");
+    console.log("Itinerary ID:", itineraryId);
+    console.log("Day IDs to reorder:", reorderedDays.map(day => day._id));
+    console.log("Days data:", days);
+    console.log("=== END DEBUG ===");
     // Update order on server
     try {
       await api.put(`/itineraries/${itineraryId}/days/reorder`, {
@@ -79,6 +84,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
       onUpdate();
     } catch (error) {
       console.error('Error reordering days:', error);
+      console.error('Error details:', error.response?.data);
       toast.error("Failed to reorder days");
     }
   };
@@ -115,7 +121,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
                     <Calendar
                       mode="single"
                       selected={newDay.date}
-                      onSelect={(date) => setNewDay({...newDay, date})}
+                      onSelect={(date) => setNewDay({ ...newDay, date })}
                       initialFocus
                     />
                   </PopoverContent>
@@ -126,7 +132,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
                 <Input
                   placeholder="e.g., Exploring Rome"
                   value={newDay.title}
-                  onChange={(e) => setNewDay({...newDay, title: e.target.value})}
+                  onChange={(e) => setNewDay({ ...newDay, title: e.target.value })}
                 />
               </div>
             </div>
@@ -135,7 +141,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
               <Textarea
                 placeholder="Notes for this day..."
                 value={newDay.notes}
-                onChange={(e) => setNewDay({...newDay, notes: e.target.value})}
+                onChange={(e) => setNewDay({ ...newDay, notes: e.target.value })}
                 rows={3}
               />
             </div>
@@ -166,7 +172,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
                           <div {...provided.dragHandleProps} className="cursor-move p-2">
                             <GripVertical className="h-5 w-5 text-muted-foreground" />
                           </div>
-                          
+
                           <div className="flex-1 space-y-3">
                             <div className="flex items-center gap-2">
                               <h4 className="font-semibold">
@@ -176,19 +182,19 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
                                 {format(new Date(day.date), 'MMM dd, yyyy')}
                               </span>
                             </div>
-                            
+
                             {day.notes && (
                               <p className="text-sm text-muted-foreground">{day.notes}</p>
                             )}
-                            
-                            <ActivityManagement 
-                              activities={day.activities || []} 
+
+                            <ActivityManagement
+                              activities={day.activities || []}
                               dayId={day._id}
                               itineraryId={itineraryId}
                               onUpdate={onUpdate}
                             />
                           </div>
-                          
+
                           <Button
                             variant="ghost"
                             size="icon"
@@ -208,7 +214,6 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
           )}
         </Droppable>
       </DragDropContext>
-      <Toaster position="bottom-right" richColors/>
     </div>
   );
 }

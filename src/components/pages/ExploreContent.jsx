@@ -87,7 +87,7 @@ export default function ExploreContent() {
       </h1>
 
       {/* Categories */}
-      <div className="flex gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
+      {/* <div className="flex gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
         {categories.map((cat) => (
           <Button
             key={cat}
@@ -101,7 +101,7 @@ export default function ExploreContent() {
             {cat}
           </Button>
         ))}
-      </div>
+      </div> */}
 
       {/* Grid */}
       <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

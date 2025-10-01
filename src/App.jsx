@@ -4,11 +4,13 @@ import Sidebar from './components/SideBar';
 import { Outlet } from 'react-router';
 import MainContentStyles from './css/MainContentStyles.module.css';
 import { Toaster } from 'sonner'; // Add this import
-
+import NavigationProgress from './components/navigation/NavigationProcess';
+import PageTransition from './components/navigation/PageTransition';
 
 function App() {
   return (
     <div className="tcd-app bg-background text-primary flex flex-col h-screen">
+      <NavigationProgress />
       {/* Toaster should be here at the root level */}
       <Toaster
         position="bottom-right"
@@ -27,7 +29,11 @@ function App() {
         <section
           className={`flex-1 overflow-y-auto p-4 ${MainContentStyles["tcdAppMainContent"]}`}
         >
-          <Outlet />
+          <PageTransition>
+
+            <Outlet />
+          </PageTransition>
+          
         </section>
       </div>
     </div>

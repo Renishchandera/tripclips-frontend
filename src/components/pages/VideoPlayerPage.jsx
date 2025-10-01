@@ -5,10 +5,9 @@ import VideoPlayer from "../VideoPlayer";
 import { useLoaderData, useParams } from "react-router";
 
 export default function VideoPlayerPage() {
-  // Loader should return the video document { _id, title, description, videoUrl, uploadedBy, ... }
-  //const video = useLoaderData(); 
   const video = useLoaderData();
   console.log(video);
+  
   if (!video) {
     return (
       <main className="w-full h-full flex items-center justify-center">
@@ -29,9 +28,14 @@ export default function VideoPlayerPage() {
         </p>
       </header>
 
-      {/* Video Player */}
+      {/* Video Player - Now with videoId prop for view tracking */}
       <div className="w-full rounded-xl overflow-hidden shadow-lg bg-black mb-6">
-        <VideoPlayer url={video.videoUrl} />
+        <VideoPlayer 
+          url={video.videoUrl} 
+          poster={video.thumbnailUrl}
+          title={video.title}
+          videoId={video._id} // Pass video ID for view tracking
+        />
       </div>
 
       {/* Video Info + Description */}

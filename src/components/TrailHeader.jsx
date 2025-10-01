@@ -66,7 +66,7 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
 
             <div className="flex flex-wrap items-center gap-2 text-sm md:text-base text-muted-foreground mt-1">
               <span>{safeTrailData.subscribersCount?.toLocaleString()} subscribers</span>
-              <span>• {safeTrailData.videosCount} videos</span>
+              {/* <span>• {safeTrailData.videosCount} videos</span> */}
             </div>
 
             {/* Channel Description Section */}

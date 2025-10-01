@@ -156,7 +156,7 @@ export default function UploadPage() {
           </div>
 
           {/* Thumbnail Upload */}
-          <div
+          {/* <div
             className="border-2 border-dashed border-border rounded-xl p-4 text-center cursor-pointer hover:bg-muted/40 transition"
             onClick={() => thumbInputRef.current.click()}
           >
@@ -184,7 +184,7 @@ export default function UploadPage() {
               ref={thumbInputRef}
               onChange={(e) => handleFileChange(e, "thumbnail")}
             />
-          </div>
+          </div> */}
 
           {/* Form Fields */}
           <div className="space-y-4">

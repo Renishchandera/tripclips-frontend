@@ -12,7 +12,7 @@ import { Loader2 } from "lucide-react";
 export default function UserTrailPage() {
   const [activeTab, setActiveTab] = useState("uploads");
   const { user, loading, error, updateUser } = useUser();
-
+  console.log("User data:", user);
   if (loading) {
     return (
       <main className="min-h-screen w-full p-6 bg-background text-foreground flex items-center justify-center">
@@ -50,7 +50,11 @@ export default function UserTrailPage() {
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="flex gap-1 mb-6 border-b border-border bg-muted rounded-md shadow-sm overflow-x-auto">
-          {["uploads", "liked", "history", "account"].map((tabKey) => {
+          {["uploads", 
+          // "liked", 
+          // "history", 
+          "account"
+          ].map((tabKey) => {
             const labelMap = {
               uploads: "Uploads",
               liked: "Liked Videos",

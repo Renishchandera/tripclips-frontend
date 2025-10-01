@@ -1,6 +1,6 @@
 // components/pages/ItineraryDetailPage.jsx - Updated with all components
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router";
+import { useParams, Link, useNavigate } from "react-router";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Badge } from "../ui/badge";
@@ -16,7 +16,7 @@ export default function ItineraryDetailPage() {
   const [itinerary, setItinerary] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("itinerary");
-
+  const navigate = useNavigate();
   useEffect(() => {
     fetchItinerary();
   }, [id]);
@@ -40,7 +40,7 @@ export default function ItineraryDetailPage() {
     try {
       await api.delete(`/itineraries/${id}`);
       toast.success("Itinerary deleted successfully");
-      window.location.href = "/itineraries";
+      navigate("/itineraries");
     } catch (error) {
       console.error('Error deleting itinerary:', error);
       toast.error("Failed to delete itinerary");
@@ -63,6 +63,29 @@ export default function ItineraryDetailPage() {
     });
   };
 
+  const handleShareClick = () => {
+    const shareUrl = `${window.location.origin}/itineraries/${id}`;
+    //also try to open default share option navigator share
+    navigator.share ? navigator.share({
+      title: itinerary.title,
+      text: itinerary.description,
+      url: shareUrl,
+    }) :
+
+      // Fallback: Copy to clipboard
+      
+
+    navigator.clipboard.writeText(shareUrl)
+      .then(() => {
+        toast.success("Itinerary link copied to clipboard!");
+      }
+      )
+      .catch((err) => {
+        console.error('Failed to copy link:', err);
+        toast.error("Failed to copy link");
+      });
+  };
+
   return (
     <div className="container mx-auto py-6 px-4">
       {/* Header */}
@@ -79,12 +102,12 @@ export default function ItineraryDetailPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" asChild>
+          {/* <Button variant="outline" asChild>
             <Link to={`/itineraries/${id}/edit`}>
               <Edit className="h-4 w-4 mr-2" /> Edit
             </Link>
-          </Button>
-          <Button variant="outline">
+          </Button> */}
+          <Button variant="outline" onClick={handleShareClick}>
             <Share className="h-4 w-4 mr-2" /> Share
           </Button>
           <Button variant="destructive" onClick={handleDelete}>
@@ -204,7 +227,6 @@ export default function ItineraryDetailPage() {
           </Card>
         </TabsContent>
       </Tabs>
-      <Toaster richColors position="bottom-right"/>
     </div>
   );
 }

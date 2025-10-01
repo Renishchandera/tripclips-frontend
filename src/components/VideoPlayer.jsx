@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Play, Pause, Volume2, VolumeX, Maximize, Minimize, SkipBack, SkipForward, Settings, RotateCcw } from "lucide-react";
+import { useVideoViewTracking } from "./hooks/useVideoVIewTracking";
 
-export default function VideoPlayer({ url, poster, title, ...props }) {
+export default function VideoPlayer({ url, poster, title, videoId, ...props }) {
   const videoRef = useRef(null);
   const containerRef = useRef(null);
   const progressRef = useRef(null);
@@ -17,6 +18,9 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
   const [showSettings, setShowSettings] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Use the view tracking hook
+  const { startTracking, stopTracking } = useVideoViewTracking(videoId);
+
   // Format time from seconds to MM:SS
   const formatTime = (time) => {
     const minutes = Math.floor(time / 60);
@@ -29,8 +33,10 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
     if (videoRef.current) {
       if (isPlaying) {
         videoRef.current.pause();
+        stopTracking(); // Stop tracking when paused
       } else {
         videoRef.current.play();
+        startTracking(); // Start tracking when played
       }
       setIsPlaying(!isPlaying);
     }
@@ -124,7 +130,10 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
       setIsLoading(false);
     };
     const handleTimeUpdate = () => setCurrentTime(video.currentTime);
-    const handleEnded = () => setIsPlaying(false);
+    const handleEnded = () => {
+      setIsPlaying(false);
+      stopTracking(true); // Stop tracking and mark as completed
+    };
     const handleProgress = () => {
       if (video.buffered.length > 0) {
         setBuffered(video.buffered.end(0));
@@ -144,7 +153,7 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
       video.removeEventListener('ended', handleEnded);
       video.removeEventListener('progress', handleProgress);
     };
-  }, []);
+  }, [videoId]);
 
   // Auto-hide controls
   useEffect(() => {
@@ -160,7 +169,7 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full bg-black group rounded-lg overflow-hidden shadow-xl max-w-4xl mx-auto aspect-video"      
+      className="relative w-full bg-black group rounded-lg overflow-hidden shadow-xl max-w-4xl mx-auto aspect-video"
       onMouseMove={() => setShowControls(true)}
       onMouseLeave={() => {
         if (isPlaying) setShowControls(false);
@@ -171,8 +180,6 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
         ref={videoRef}
         src={url}
         poster={poster}
-        // className="w-full h-full object-contain"
-       // className="w-full h-full object-scale-down"
         className="w-full h-full object-cover"
         onClick={togglePlay}
         {...props}
@@ -303,6 +310,7 @@ export default function VideoPlayer({ url, poster, title, ...props }) {
                   videoRef.current.currentTime = 0;
                   videoRef.current.play();
                   setIsPlaying(true);
+                  startTracking(); // Start tracking when reset and play
                 }
               }}
             >

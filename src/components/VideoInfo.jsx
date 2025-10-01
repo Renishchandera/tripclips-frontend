@@ -237,13 +237,13 @@ export default function VideoInfo({ video, ...props }) {
           )}
         </div>
 
-        <button
+        {/* <button
           aria-label="Save"
           className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition"
         >
           <Plus size={18} />
           <span className="text-sm">Save</span>
-        </button>
+        </button> */}
       </div>
 
       <hr className="border-border" />
@@ -258,7 +258,7 @@ export default function VideoInfo({ video, ...props }) {
           />
           <div className="flex flex-col text-sm">
             <span className="font-medium">{video?.uploadedBy.username}</span>
-            <span className="text-xs text-muted-foreground">Trail • {video.uploadedBy.subscribersCount ? `${Math.round(video.uploadedBy.subscribersCount)} subscribers` : ""}</span>
+            <span className="text-xs text-muted-foreground">Trail • {video.uploadedBy.subscribersCount ? `${Math.round(video.uploadedBy.subscribersCount)} subscribers` : "0 subscribers"}</span>
           </div>
         </NavLink>
 
