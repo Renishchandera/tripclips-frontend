@@ -23,6 +23,7 @@ export function useTrail(username = null) {
 
                 const data = await trailService.getTrailByUsername(username);
                 setTrailData(data);
+                console.log("Fetching trail data:", data);
             } catch (err) {
                 console.error('Error fetching trail data:', err);
                 setError(err.message);

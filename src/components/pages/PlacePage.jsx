@@ -11,11 +11,15 @@ import ExperienceHighlights from '../places/ExperienceHighlights';
 import { Button } from '../ui/button';
 import VibeRatingSection from '../VibeRatingTrigger';
 import { useVibeRating } from '../hooks/useVibeRating';
+import CommentsSection from '../places/CommentSection';
+import { useState } from 'react';
+import { MessageSquare } from 'lucide-react';
 
 export default function PlacePage() {
   const { placeId } = useParams();
   const { place, nearbyPlaces, loading, error, refreshPlace } = usePlace(placeId);
     const { userRating } = useVibeRating(placeId);
+     const [showComments, setShowComments] = useState(false);
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -34,7 +38,7 @@ export default function PlacePage() {
     // Refresh place data to show updated vibe ratings
     refreshPlace();
   };
-
+  console.log("Place data:", place);
 
   return (
     <div className="min-h-screen bg-background">
@@ -53,7 +57,36 @@ export default function PlacePage() {
           {console.log("Place vibe ratings:", place.vibeRatings)}
           <VibeExperience vibeRatings={place.vibeRatings} />
         </section>
-     
+         {/* Comments Toggle Button */}
+        <section className="py-6">
+          <div className="flex justify-center">
+            <Button
+              onClick={() => setShowComments(!showComments)}
+              variant={showComments ? "default" : "outline"}
+              className="flex items-center gap-2 transition-all duration-200"
+              size="lg"
+            >
+              <MessageSquare className="h-5 w-5" />
+              {showComments ? 'Hide Community Reviews' : 'Show Community Reviews'}
+              {place.vibeRatings?.totalRatings > 0 && (
+                <Badge variant="secondary" className="ml-2">
+                  {place.vibeRatings.totalRatings}
+                </Badge>
+              )}
+            </Button>
+          </div>
+        </section>
+
+        {/* Comments Section */}
+        {showComments && placeId && (
+          <section className="py-6 animate-in fade-in duration-300">
+            <CommentsSection 
+              placeId={placeId} 
+              placeName={place.name}
+            />
+          </section>
+        )}
+
         {/* Experience Highlights */}
         {(place.description || place.history || place.facts?.length > 0) && (
           <section className="py-8">
@@ -84,7 +117,7 @@ export default function PlacePage() {
           userRating={userRating}
           onRatingComplete={handleRatingComplete}
         />
-
+          
       </main>
     </div>
   );

@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 import { Label } from "../ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { useUser } from "../hooks/useUser"; // ✅ Use hook for everything
+import { useUser } from "../hooks/useUser";
 import { toast } from "sonner";
 import { useNavigate } from "react-router";
 import {
@@ -22,7 +22,6 @@ import {
 import { Loader2 } from "lucide-react";
 
 export default function AccountSettings() {
-  // ✅ Use hook for ALL operations
   const { 
     user, 
     updateUser, 
@@ -36,9 +35,17 @@ export default function AccountSettings() {
   const [formData, setFormData] = useState({
     username: "",
     channelDescription: "",
-    avatarUrl: "",
-    bannerUrl: "",
     website: ""
+  });
+
+  const [imageFiles, setImageFiles] = useState({
+    avatar: null,
+    banner: null
+  });
+
+  const [imagePreviews, setImagePreviews] = useState({
+    avatar: "",
+    banner: ""
   });
 
   const [loading, setLoading] = useState(false);
@@ -50,9 +57,12 @@ export default function AccountSettings() {
       setFormData({
         username: user.username || "",
         channelDescription: user.channelDescription || "",
-        avatarUrl: user.avatarUrl || "",
-        bannerUrl: user.bannerUrl || "",
         website: user.website || ""
+      });
+      
+      setImagePreviews({
+        avatar: user.avatarUrl || "",
+        banner: user.bannerUrl || ""
       });
     }
   }, [user]);
@@ -62,49 +72,7 @@ export default function AccountSettings() {
     setChangesMade(true);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!changesMade) return;
-
-    setLoading(true);
-    try {
-      // Filter out empty strings and null values
-      const updateData = Object.fromEntries(
-        Object.entries(formData).filter(([_, value]) => value !== "" && value !== null)
-      );
-
-      await updateUser(updateData);
-      toast.success("Profile updated successfully! 🎉");
-      setChangesMade(false);
-    } catch (error) {
-      console.error("Error updating profile:", error);
-      const errorMessage = error.response?.data?.message || "Failed to update profile";
-      toast.error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleReset = () => {
-    if (user) {
-      setFormData({
-        username: user.username || "",
-        channelDescription: user.channelDescription || "",
-        avatarUrl: user.avatarUrl || "",
-        bannerUrl: user.bannerUrl || "",
-        website: user.website || ""
-      });
-      setChangesMade(false);
-      toast.info("Changes reset");
-    }
-  };
-
-  const handleLogout = () => {
-    navigate("/logout");
-  };
-
-  // ✅ FIXED: Use hook methods for image uploads
-  const handleImageUpload = async (field, file) => {
+  const handleImageSelect = (field, file) => {
     if (!file) return;
 
     // Validate file type
@@ -119,25 +87,105 @@ export default function AccountSettings() {
       return;
     }
 
+    // Create preview URL
+    const previewUrl = URL.createObjectURL(file);
+
+    setImageFiles(prev => ({
+      ...prev,
+      [field]: file
+    }));
+
+    setImagePreviews(prev => ({
+      ...prev,
+      [field]: previewUrl
+    }));
+
+    setChangesMade(true);
+    toast.info(`${field === 'avatar' ? 'Avatar' : 'Banner'} selected. Click 'Save Changes' to upload.`);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!changesMade) return;
+
     setLoading(true);
     try {
-      let result;
-      if (field === 'avatarUrl') {
-        result = await uploadAvatar(file); // ✅ Using hook method
-      } else if (field === 'bannerUrl') {
-        result = await uploadBanner(file); // ✅ Using hook method
+      // First, upload images if any
+      const uploadPromises = [];
+
+      if (imageFiles.avatar) {
+        uploadPromises.push(uploadAvatar(imageFiles.avatar));
       }
 
-      // The hook automatically updates the user state
-      // So we don't need to manually update formData
-      toast.success(`${field === 'avatarUrl' ? 'Avatar' : 'Banner'} updated successfully! 🎉`);
+      if (imageFiles.banner) {
+        uploadPromises.push(uploadBanner(imageFiles.banner));
+      }
+
+      // Wait for all image uploads to complete
+      if (uploadPromises.length > 0) {
+        await Promise.all(uploadPromises);
+      }
+
+      // Then update profile data (filter out empty strings)
+      const updateData = Object.fromEntries(
+        Object.entries(formData).filter(([_, value]) => value !== "" && value !== null)
+      );
+
+      if (Object.keys(updateData).length > 0) {
+        await updateUser(updateData);
+      }
+
+      // Reset image files and previews after successful upload
+      setImageFiles({ avatar: null, banner: null });
+      
+      toast.success("Profile updated successfully! 🎉");
+      setChangesMade(false);
     } catch (error) {
-      console.error(`Error uploading ${field}:`, error);
-      const errorMessage = error.response?.data?.message || `Failed to upload ${field}`;
+      console.error("Error updating profile:", error);
+      const errorMessage = error.response?.data?.message || "Failed to update profile";
       toast.error(errorMessage);
+      
+      // Don't reset changes on error - allow user to try again
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleReset = () => {
+    if (user) {
+      setFormData({
+        username: user.username || "",
+        channelDescription: user.channelDescription || "",
+        website: user.website || ""
+      });
+
+      // Reset image previews to current user images
+      setImagePreviews({
+        avatar: user.avatarUrl || "",
+        banner: user.bannerUrl || ""
+      });
+
+      // Clear selected files
+      setImageFiles({ avatar: null, banner: null });
+
+      // Clear file inputs
+      const avatarInput = document.getElementById('avatar-upload');
+      const bannerInput = document.getElementById('banner-upload');
+      if (avatarInput) avatarInput.value = '';
+      if (bannerInput) bannerInput.value = '';
+
+      setChangesMade(false);
+      toast.info("Changes reset");
+    }
+  };
+
+  const handleLogout = () => {
+    navigate("/logout");
+  };
+
+  // Helper function to get display image URL (preview first, then current user image)
+  const getDisplayImage = (field) => {
+    return imagePreviews[field] || user?.[field === 'avatar' ? 'avatarUrl' : 'bannerUrl'] || "";
   };
 
   if (userLoading) {
@@ -180,12 +228,17 @@ export default function AccountSettings() {
             <div className="space-y-3">
               <Label htmlFor="banner-upload" className="text-base font-medium">
                 Channel Banner
+                {imageFiles.banner && (
+                  <span className="ml-2 text-xs text-yellow-600 font-normal">
+                    (Unsaved - click Save Changes)
+                  </span>
+                )}
               </Label>
               <div className="relative group">
                 <div className="aspect-video w-full rounded-lg border-2 border-dashed border-muted-foreground/25 overflow-hidden bg-muted/30">
-                  {user?.bannerUrl ? ( // ✅ Use user state from hook
+                  {getDisplayImage('banner') ? (
                     <img
-                      src={user.bannerUrl}
+                      src={getDisplayImage('banner')}
                       alt="Banner preview"
                       className="w-full h-32 object-cover"
                     />
@@ -201,7 +254,7 @@ export default function AccountSettings() {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => handleImageUpload('bannerUrl', e.target.files[0])}
+                  onChange={(e) => handleImageSelect('banner', e.target.files[0])}
                   disabled={loading}
                 />
 
@@ -215,7 +268,7 @@ export default function AccountSettings() {
                     disabled={loading}
                   >
                     <Upload className="h-4 w-4" />
-                    {loading ? "Uploading..." : "Change Banner"}
+                    {imageFiles.banner ? "Change Banner" : "Select Banner"}
                   </Button>
                 </div>
               </div>
@@ -225,13 +278,18 @@ export default function AccountSettings() {
             <div className="space-y-3">
               <Label htmlFor="avatar-upload" className="text-base font-medium">
                 Profile Picture
+                {imageFiles.avatar && (
+                  <span className="ml-2 text-xs text-yellow-600 font-normal">
+                    (Unsaved - click Save Changes)
+                  </span>
+                )}
               </Label>
               <div className="flex items-center gap-6">
                 <div className="relative group">
                   <div className="w-20 h-20 rounded-full border-4 border-background shadow-lg overflow-hidden bg-muted/30">
-                    {user?.avatarUrl ? ( // ✅ Use user state from hook
+                    {getDisplayImage('avatar') ? (
                       <img
-                        src={user.avatarUrl}
+                        src={getDisplayImage('avatar')}
                         alt="Avatar preview"
                         className="w-full h-full object-cover"
                       />
@@ -251,13 +309,14 @@ export default function AccountSettings() {
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(e) => handleImageUpload('avatarUrl', e.target.files[0])}
+                    onChange={(e) => handleImageSelect('avatar', e.target.files[0])}
                     disabled={loading}
                   />
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-muted-foreground">
-                    Click the avatar to upload a new profile picture. Recommended: 400x400px, JPG or PNG.
+                    Click the avatar to select a new profile picture. Recommended: 400x400px, JPG or PNG.
+                    {imageFiles.avatar && " Click 'Save Changes' to upload."}
                   </p>
                 </div>
               </div>
@@ -265,7 +324,6 @@ export default function AccountSettings() {
           </CardContent>
         </Card>
 
-        {/* Rest of your component remains the same */}
         {/* Channel Information Section */}
         <Card className="border-2 border-muted/50 hover:border-muted/80 transition-colors">
           <CardHeader className="pb-4">

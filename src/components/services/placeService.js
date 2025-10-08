@@ -109,4 +109,19 @@ export const placeService = {
     const response = await axiosInstance.patch(`/places/${placeId}/featured`);
     return response.data;
   }
+,
+  async getPlaceComments(placeId, page = 1, limit = 10) {
+    const response = await axiosInstance.get(`/places/${placeId}/comments`, {
+      params: { page, limit }
+    });
+    return response.data;
+  },
+
+  async getPlaceVibeRatings(placeId, page = 1, limit = 10) {
+    const response = await axiosInstance.get(`/places/${placeId}/vibe-ratings`, {
+      params: { page, limit }
+    });
+    return response.data;
+  },
+
 };

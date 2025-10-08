@@ -6,7 +6,7 @@ import SubscribeButton from "./SubscribeButton"; // Import the new component
 
 export default function TrailHeader({ trailData, isCurrentUser = false }) {
   const navigate = useNavigate();
-
+  console.log(trailData);
   const handleEditClick = () => {
     navigate("/settings?tab=account");
   };
@@ -81,7 +81,9 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
             <div className="mt-4 md:mt-0">
               <SubscribeButton
                 channelId={safeTrailData._id}
-                initialSubscribed={safeTrailData.isSubscribed}
+                initialSubscribed={()=> {
+                  safeTrailData.isSignedIn ? safeTrailData.initialSubscribed : false
+                }}
                 isCurrentUser={isCurrentUser}
               />
             </div>

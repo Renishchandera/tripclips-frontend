@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Share2, Heart, Navigation, MapPin, Star, Clock, Users } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-
+import SaveButton from '../SaveButton';
 export default function PlaceHero({ place }) {
   const [isSaved, setIsSaved] = useState(false);
 
@@ -32,12 +32,12 @@ export default function PlaceHero({ place }) {
   return (
     <div className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white min-h-[70vh] flex items-end">
       {/* Background Image with Overlay */}
-      <div 
+      <div
         className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${place.mainImage})` }}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/50 to-slate-900/20" />
-      
+
       {/* Content */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 pb-12 pt-20">
         <div className="grid lg:grid-cols-2 gap-8 items-end">
@@ -96,7 +96,7 @@ export default function PlaceHero({ place }) {
                   <div className="font-semibold text-sm">{place.duration.suggested}</div>
                 </div>
               )}
-              
+
               {place.pricing?.level && (
                 <div className="text-center p-3 bg-white/10 rounded-lg backdrop-blur-sm">
                   <span className="text-lg">💰</span>
@@ -104,7 +104,7 @@ export default function PlaceHero({ place }) {
                   <div className="font-semibold text-sm capitalize">{place.pricing.level.replace('_', ' ')}</div>
                 </div>
               )}
-              
+
               {place.capacity && (
                 <div className="text-center p-3 bg-white/10 rounded-lg backdrop-blur-sm">
                   <Users className="h-6 w-6 mx-auto mb-2" />
@@ -112,7 +112,7 @@ export default function PlaceHero({ place }) {
                   <div className="font-semibold text-sm">{place.capacity.toLocaleString()}</div>
                 </div>
               )}
-              
+
               <div className="text-center p-3 bg-white/10 rounded-lg backdrop-blur-sm">
                 <span className="text-lg">🔥</span>
                 <div className="text-sm text-white/60">Popular</div>
@@ -122,7 +122,7 @@ export default function PlaceHero({ place }) {
 
             {/* Action Buttons */}
             <div className="flex flex-wrap gap-3 pt-4">
-              <Button 
+              <Button
                 onClick={getDirections}
                 className="bg-white text-slate-900 hover:bg-white/90 font-semibold px-6"
                 size="lg"
@@ -130,8 +130,8 @@ export default function PlaceHero({ place }) {
                 <Navigation className="h-5 w-5 mr-2" />
                 Get Directions
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={handleShare}
                 className="border-white text-white hover:bg-white/10 font-semibold px-6"
                 size="lg"
@@ -139,17 +139,14 @@ export default function PlaceHero({ place }) {
                 <Share2 className="h-5 w-5 mr-2" />
                 Share
               </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => setIsSaved(!isSaved)}
-                className={`border-white text-white hover:bg-white/10 font-semibold px-6 ${
-                  isSaved ? 'bg-red-500 border-red-500 text-white' : ''
-                }`}
-                size="lg"
-              >
-                <Heart className={`h-5 w-5 mr-2 ${isSaved ? 'fill-current' : ''}`} />
-                {isSaved ? 'Saved' : 'Save'}
-              </Button>
+              <SaveButton
+                entityType="Place"
+                entityId={place._id}
+                entityData={place}
+                variant="outline"
+                showLabel={false}
+                className="w-full justify-center" // For place cards
+              />
             </div>
           </div>
 

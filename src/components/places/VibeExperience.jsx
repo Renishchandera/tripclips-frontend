@@ -1,288 +1,341 @@
 // src/components/places/VibeExperience.jsx
-import { useState } from 'react';
-import { Sparkles, TrendingUp, Heart, Camera, Star, Mountain, Castle, Palette } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { Sparkles, ChevronDown, ChevronUp, TrendingUp, Zap, Award, Star } from 'lucide-react';
+import vibeConfig from '../utils/vibeConfig';
 
-const vibeConfig = {
-  serene: { 
-    label: 'Serene & Peaceful', 
-    emoji: '😌',
-    icon: Mountain,
-    color: 'from-blue-500 to-cyan-500',
-    bgColor: 'bg-blue-50',
-    textColor: 'text-blue-700',
-    description: 'Tranquil atmosphere perfect for relaxation'
-  },
-  adventurous: { 
-    label: 'Adventurous', 
-    emoji: '🧗',
-    icon: TrendingUp,
-    color: 'from-green-500 to-emerald-500',
-    bgColor: 'bg-green-50',
-    textColor: 'text-green-700',
-    description: 'Thrilling experiences and exciting activities'
-  },
-  cultural: { 
-    label: 'Cultural', 
-    emoji: '🎭',
-    icon: Castle,
-    color: 'from-purple-500 to-violet-500',
-    bgColor: 'bg-purple-50',
-    textColor: 'text-purple-700',
-    description: 'Rich heritage and traditional experiences'
-  },
-  romantic: { 
-    label: 'Romantic', 
-    emoji: '💕',
-    icon: Heart,
-    color: 'from-pink-500 to-rose-500',
-    bgColor: 'bg-pink-50',
-    textColor: 'text-pink-700',
-    description: 'Perfect for couples and special moments'
-  },
-  familyFriendly: { 
-    label: 'Family Friendly', 
-    emoji: '👨‍👩‍👧‍👦',
-    color: 'from-orange-500 to-amber-500',
-    bgColor: 'bg-orange-50',
-    textColor: 'text-orange-700',
-    description: 'Great for visitors of all ages'
-  },
-  luxury: { 
-    label: 'Luxury', 
-    emoji: '💎',
-    icon: Star,
-    color: 'from-amber-500 to-yellow-500',
-    bgColor: 'bg-amber-50',
-    textColor: 'text-amber-700',
-    description: 'Premium experiences and high-end amenities'
-  },
-  instaFamous: { 
-    label: 'Instagrammable', 
-    emoji: '📸',
-    icon: Camera,
-    color: 'from-rose-500 to-red-500',
-    bgColor: 'bg-rose-50',
-    textColor: 'text-rose-700',
-    description: 'Picture-perfect spots for amazing photos'
-  },
-  authentic: { 
-    label: 'Authentic', 
-    emoji: '🌟',
-    icon: Sparkles,
-    color: 'from-yellow-500 to-orange-500',
-    bgColor: 'bg-yellow-50',
-    textColor: 'text-yellow-700',
-    description: 'Genuine local experiences'
-  },
-  mindBlowing: { 
-    label: 'Mind-blowing', 
-    emoji: '🤯',
-    color: 'from-indigo-500 to-purple-500',
-    bgColor: 'bg-indigo-50',
-    textColor: 'text-indigo-700',
-    description: 'Awe-inspiring and unforgettable'
-  },
-  electrifying: { 
-    label: 'Electrifying', 
-    emoji: '⚡',
-    color: 'from-cyan-500 to-blue-500',
-    bgColor: 'bg-cyan-50',
-    textColor: 'text-cyan-700',
-    description: 'High-energy and vibrant atmosphere'
-  }
+// Vibe Intensity with better visual
+const VibeIntensity = ({ score, size = "md", showLabel = false }) => {
+  const sizes = {
+    sm: "w-16 h-2",
+    md: "w-24 h-2.5", 
+    lg: "w-32 h-3",
+    xl: "w-40 h-3"
+  };
+
+  const getIntensityColor = (score) => {
+    if (score < 30) return 'from-gray-400 to-gray-500';
+    if (score < 60) return 'from-yellow-400 to-orange-400';
+    if (score < 80) return 'from-orange-400 to-red-400';
+    return 'from-red-400 to-purple-600';
+  };
+
+  return (
+    <div className="flex items-center gap-3">
+      {showLabel && (
+        <div className="text-xs text-muted-foreground font-medium min-w-12">
+          {score}% intense
+        </div>
+      )}
+      <div className={`${sizes[size]} bg-muted rounded-full overflow-hidden flex-1`}>
+        <div 
+          className={`h-full rounded-full bg-gradient-to-r ${getIntensityColor(score)} transition-all duration-1000 ease-out`}
+          style={{ width: `${score}%` }}
+        />
+      </div>
+    </div>
+  );
+};
+
+// Enhanced Vibe Card for expanded view
+const VibeCard = ({ vibe, score, isExpanded, onClick }) => {
+  const config = vibeConfig[vibe];
+  
+  return (
+    <div 
+      className={`
+        bg-background dark:bg-card rounded-xl border-2 transition-all duration-300 cursor-pointer group
+        ${isExpanded ? 'shadow-lg scale-105' : 'shadow-md hover:shadow-lg'}
+        ${isExpanded ? config.borderColor : 'border-border dark:border-muted hover:border-muted-foreground/30'}
+        ${isExpanded ? config.bgColor : 'hover:bg-accent dark:hover:bg-muted'}
+      `}
+      onClick={onClick}
+    >
+      <div className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">{config.emoji}</span>
+            <div className="text-left">
+              <div className={`font-bold text-lg ${config.textColor}`}>
+                {config.label}
+              </div>
+              <div className="text-sm text-muted-foreground font-medium">{score}% intensity</div>
+            </div>
+          </div>
+          <div className="text-2xl">{config.icon}</div>
+        </div>
+        
+        <VibeIntensity score={score} size="md" />
+        
+        {isExpanded && (
+          <div className="mt-4 pt-4 border-t border-border dark:border-muted">
+            <p className="text-sm text-foreground leading-relaxed">{config.description}</p>
+            <div className="flex items-center justify-between mt-3">
+              <span className="text-xs text-muted-foreground">Community rated</span>
+              <Star className="h-4 w-4 text-yellow-400 fill-current" />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Enhanced Vibe Summary - More prominent and informative
+const VibeSummary = ({ topVibes, totalVibes, onExpand }) => {
+  if (!topVibes.length) return null;
+
+  const topVibe = topVibes[0];
+  const secondVibe = topVibes[1];
+  const thirdVibe = topVibes[2];
+
+  return (
+    <div className="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 dark:from-purple-900/20 dark:via-blue-900/20 dark:to-pink-900/20 rounded-2xl p-6 border-2 border-purple-100 dark:border-purple-800/30 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group">
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-2 rounded-lg">
+              <Sparkles className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h3 className="text-2xl font-bold text-foreground">Vibe Experience</h3>
+              <p className="text-muted-foreground">Feel the energy of this place</p>
+            </div>
+          </div>
+          
+          {/* Top Vibe Highlight */}
+          <div className="bg-background dark:bg-card rounded-xl p-4 shadow-sm border border-border dark:border-muted mb-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <span className="text-4xl">{vibeConfig[topVibe[0]].emoji}</span>
+                <div>
+                  <div className="text-sm text-muted-foreground uppercase tracking-wide font-semibold">Dominant Vibe</div>
+                  <div className="text-xl font-bold text-foreground">{vibeConfig[topVibe[0]].label}</div>
+                  <div className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    {topVibe[1]}% intensity
+                  </div>
+                </div>
+              </div>
+              <VibeIntensity score={topVibe[1]} size="lg" showLabel={false} />
+            </div>
+          </div>
+        </div>
+        
+        <button
+          onClick={onExpand}
+          className="flex items-center gap-2 bg-background dark:bg-card text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 px-4 py-2 rounded-lg font-semibold shadow-sm hover:shadow-md transition-all border border-purple-200 dark:border-purple-800 group-hover:border-purple-300 dark:group-hover:border-purple-700"
+        >
+          Explore All Vibes
+          <ChevronDown className="h-4 w-4 group-hover:transform group-hover:translate-y-0.5 transition-transform" />
+        </button>
+      </div>
+
+      {/* Secondary Vibes */}
+      <div className="grid grid-cols-2 gap-3">
+        {secondVibe && (
+          <div className="bg-background/80 dark:bg-card/80 rounded-lg p-3 border border-border dark:border-muted">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">{vibeConfig[secondVibe[0]].emoji}</span>
+              <span className="font-semibold text-foreground text-sm">{vibeConfig[secondVibe[0]].label}</span>
+            </div>
+            <VibeIntensity score={secondVibe[1]} size="sm" />
+          </div>
+        )}
+        
+        {thirdVibe && (
+          <div className="bg-background/80 dark:bg-card/80 rounded-lg p-3 border border-border dark:border-muted">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">{vibeConfig[thirdVibe[0]].emoji}</span>
+              <span className="font-semibold text-foreground text-sm">{vibeConfig[thirdVibe[0]].label}</span>
+            </div>
+            <VibeIntensity score={thirdVibe[1]} size="sm" />
+          </div>
+        )}
+      </div>
+
+      {/* Stats Footer */}
+      <div className="flex items-center justify-between mt-4 pt-4 border-t border-purple-200 dark:border-purple-800">
+        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <div className="flex items-center gap-1">
+            <TrendingUp className="h-4 w-4 text-green-500" />
+            <span>{totalVibes} vibes detected</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Zap className="h-4 w-4 text-yellow-500" />
+            <span>Community powered</span>
+          </div>
+        </div>
+        <div className="text-xs text-muted-foreground bg-background dark:bg-card px-2 py-1 rounded-full border border-border dark:border-muted">
+          Click to explore deeper
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default function VibeExperience({ vibeRatings }) {
+  const [isExpanded, setIsExpanded] = useState(false);
   const [selectedVibe, setSelectedVibe] = useState(null);
 
-  // Debug log to see the actual structure
-  console.log("Vibe ratings received:", vibeRatings);
+  // Process vibe data
+  const { averageScores, activeVibes, totalIntensity } = useMemo(() => {
+    if (!vibeRatings) return { averageScores: {}, activeVibes: [], totalIntensity: 0 };
 
-  if (!vibeRatings) {
-    console.log("No vibeRatings provided");
-    return null;
-  }
-
-  // Extract average scores from the nested structure
-  const getAverageScores = () => {
     const scores = {};
     Object.keys(vibeConfig).forEach(vibeType => {
       if (vibeRatings[vibeType] && typeof vibeRatings[vibeType] === 'object') {
-        // Handle proper structure: { total, count, average }
-        scores[vibeType] = vibeRatings[vibeType].average || 0;
+        scores[vibeType] = Math.round(vibeRatings[vibeType].average || 0);
       } else if (typeof vibeRatings[vibeType] === 'number') {
-        // Handle if it's already a number (fallback)
-        scores[vibeType] = vibeRatings[vibeType];
+        scores[vibeType] = Math.round(vibeRatings[vibeType]);
       } else {
         scores[vibeType] = 0;
       }
     });
-    return scores;
-  };
 
-  const averageScores = getAverageScores();
-  console.log("Processed average scores:", averageScores);
+    const active = Object.entries(scores)
+      .filter(([_, score]) => score > 0)
+      .sort(([_, a], [__, b]) => b - a);
 
-  // Filter out vibes with 0 score and sort by score
-  const activeVibes = Object.entries(averageScores)
-    .filter(([_, score]) => score > 0)
-    .sort(([_, a], [__, b]) => b - a);
+    const totalIntensity = active.reduce((sum, [_, score]) => sum + score, 0) / active.length;
 
-  console.log("Active vibes:", activeVibes);
+    return { 
+      averageScores: scores, 
+      activeVibes: active,
+      totalIntensity: Math.round(totalIntensity)
+    };
+  }, [vibeRatings]);
 
-  if (activeVibes.length === 0) {
-    console.log("No active vibes found");
+  if (!vibeRatings || activeVibes.length === 0) {
     return (
-      <div className="max-w-6xl mx-auto text-center py-12">
-        <div className="inline-flex items-center gap-3 bg-muted text-muted-foreground px-6 py-3 rounded-full mb-4">
-          <Sparkles className="h-5 w-5" />
-          <span className="font-semibold text-lg">Vibe Experience</span>
+      <div className="bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900/20 dark:to-blue-900/20 rounded-2xl p-8 text-center border-2 border-border dark:border-muted">
+        <div className="inline-flex items-center gap-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-full mb-4 shadow-lg">
+          <Sparkles className="h-6 w-6" />
+          <span className="font-bold text-lg">Vibe Experience</span>
         </div>
-        <h2 className="text-3xl font-bold text-foreground mb-2">
-          Vibe Ratings Coming Soon
-        </h2>
-        <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Be the first to rate the vibes of this place!
+        <h3 className="text-2xl font-bold text-foreground mb-3">No Vibes Yet</h3>
+        <p className="text-muted-foreground text-lg max-w-md mx-auto mb-6">
+          Be the first to map the energy signature of this place!
         </p>
+        <div className="inline-flex gap-2 bg-background/80 dark:bg-card/80 rounded-full px-6 py-3 border border-border dark:border-muted">
+          <div className="w-3 h-3 bg-purple-400 rounded-full animate-pulse" />
+          <div className="w-3 h-3 bg-pink-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+          <div className="w-3 h-3 bg-blue-400 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+        </div>
       </div>
     );
   }
 
-  const topVibe = activeVibes[0];
-  const topVibeConfig = vibeConfig[topVibe[0]];
-
   return (
-    <div className="max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-full mb-4">
-          <Sparkles className="h-5 w-5" />
-          <span className="font-semibold text-lg">Vibe Experience</span>
-        </div>
-        <h2 className="text-3xl font-bold text-foreground mb-2">
-          Feel the Atmosphere
-        </h2>
-        <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Discover what makes this place truly special through its unique vibes and energy
-        </p>
-      </div>
+    <div className="space-y-6">
+      {/* Collapsed View - Now much more prominent */}
+      {!isExpanded && (
+        <VibeSummary 
+          topVibes={activeVibes}
+          totalVibes={activeVibes.length}
+          onExpand={() => setIsExpanded(true)} 
+        />
+      )}
 
-      {/* Main Vibe Showcase */}
-      <div className="grid lg:grid-cols-3 gap-8 mb-8">
-        {/* Dominant Vibe */}
-        <div 
-          className="lg:col-span-2 rounded-2xl p-8 text-white relative overflow-hidden group cursor-pointer transform hover:scale-[1.02] transition-all duration-300"
-          onClick={() => setSelectedVibe(topVibe[0])}
-        >
-          <div className={`absolute inset-0 bg-gradient-to-br ${topVibeConfig.color} opacity-90`} />
-          <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-all" />
-          
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="text-4xl">{topVibeConfig.emoji}</span>
-              <div>
-                <div className="text-sm opacity-90">Dominant Vibe</div>
-                <h3 className="text-2xl font-bold">{topVibeConfig.label}</h3>
-              </div>
+      {/* Expanded View */}
+      {isExpanded && (
+        <div className="space-y-6 animate-in fade-in duration-300">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-3xl font-bold text-foreground flex items-center gap-3">
+                <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-2 rounded-xl">
+                  <Sparkles className="h-8 w-8 text-white" />
+                </div>
+                Vibe Experience
+              </h3>
+              <p className="text-muted-foreground text-lg mt-2">
+                Explore the complete energy signature of this place
+              </p>
             </div>
             
-            <p className="text-lg mb-6 opacity-95">{topVibeConfig.description}</p>
-            
-            <div className="flex items-center justify-between">
-              <div className="text-5xl font-bold">{topVibe[1]}%</div>
-              <div className="text-right">
-                <div className="text-sm opacity-90">Vibe Intensity</div>
-                <div className="w-32 bg-white/30 rounded-full h-3">
-                  <div 
-                    className="bg-white rounded-full h-3 transition-all duration-1000"
-                    style={{ width: `${topVibe[1]}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Vibe Stats */}
-        <div className="bg-muted/50 rounded-2xl p-6">
-          <h4 className="font-semibold text-lg mb-4">Vibe Breakdown</h4>
-          <div className="space-y-4">
-            {activeVibes.slice(0, 4).map(([vibe, score]) => {
-              const config = vibeConfig[vibe];
-              return (
-                <div 
-                  key={vibe}
-                  className="flex items-center justify-between p-3 rounded-lg bg-background hover:bg-muted/50 cursor-pointer transition-colors"
-                  onClick={() => setSelectedVibe(vibe)}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{config.emoji}</span>
-                    <div>
-                      <div className="font-medium text-sm">{config.label}</div>
-                      <div className="text-xs text-muted-foreground">{score}% match</div>
-                    </div>
-                  </div>
-                  <div className="w-16 bg-muted rounded-full h-2">
-                    <div 
-                      className={`h-2 rounded-full bg-gradient-to-r ${config.color}`}
-                      style={{ width: `${score}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* All Vibes Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {activeVibes.map(([vibe, score]) => {
-          const config = vibeConfig[vibe];
-          const isSelected = selectedVibe === vibe;
-          
-          return (
-            <div
-              key={vibe}
-              className={`rounded-xl p-4 text-center cursor-pointer transform transition-all duration-300 hover:scale-105 ${
-                isSelected 
-                  ? `ring-2 ring-offset-2 ${config.bgColor.replace('bg-', 'ring-')}`
-                  : 'bg-muted/30 hover:bg-muted/50'
-              }`}
-              onClick={() => setSelectedVibe(isSelected ? null : vibe)}
+            <button
+              onClick={() => setIsExpanded(false)}
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground font-semibold bg-background dark:bg-card px-4 py-2 rounded-lg border border-border dark:border-muted shadow-sm hover:shadow-md transition-all"
             >
-              <div className="text-3xl mb-2">{config.emoji}</div>
-              <div className={`font-semibold text-sm mb-1 ${config.textColor}`}>
-                {config.label}
+              <ChevronUp className="h-5 w-5" />
+              Collapse
+            </button>
+          </div>
+
+          {/* Overall Intensity */}
+          <div className="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl p-6 text-white">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm opacity-90 mb-1">Overall Vibe Intensity</div>
+                <div className="text-4xl font-bold">{totalIntensity}%</div>
+                <div className="text-sm opacity-90 mt-1">{activeVibes.length} unique vibes detected</div>
               </div>
-              <div className="text-xs text-muted-foreground">{score}%</div>
-              <div className="w-full bg-muted rounded-full h-1.5 mt-2">
-                <div 
-                  className={`h-1.5 rounded-full bg-gradient-to-r ${config.color}`}
-                  style={{ width: `${score}%` }}
-                />
+              <div className="text-right">
+                <div className="text-5xl">🎯</div>
+                <div className="text-sm opacity-90">Energy Signature</div>
               </div>
             </div>
-          );
-        })}
-      </div>
+          </div>
+
+          {/* All Vibes Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {activeVibes.map(([vibe, score]) => (
+              <VibeCard
+                key={vibe}
+                vibe={vibe}
+                score={score}
+                isExpanded={selectedVibe === vibe}
+                onClick={() => setSelectedVibe(selectedVibe === vibe ? null : vibe)}
+              />
+            ))}
+          </div>
+
+          {/* Quick Stats */}
+          <div className="grid grid-cols-4 gap-4 text-center">
+            <div className="bg-background dark:bg-card rounded-xl p-4 border-2 border-purple-100 dark:border-purple-800 shadow-sm">
+              <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{activeVibes.length}</div>
+              <div className="text-sm text-muted-foreground font-medium">Total Vibes</div>
+            </div>
+            <div className="bg-background dark:bg-card rounded-xl p-4 border-2 border-pink-100 dark:border-pink-800 shadow-sm">
+              <div className="text-2xl font-bold text-pink-600 dark:text-pink-400">{totalIntensity}%</div>
+              <div className="text-sm text-muted-foreground font-medium">Avg Intensity</div>
+            </div>
+            <div className="bg-background dark:bg-card rounded-xl p-4 border-2 border-blue-100 dark:border-blue-800 shadow-sm">
+              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{activeVibes[0][1]}%</div>
+              <div className="text-sm text-muted-foreground font-medium">Top Vibe</div>
+            </div>
+            <div className="bg-background dark:bg-card rounded-xl p-4 border-2 border-green-100 dark:border-green-800 shadow-sm">
+              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+                {activeVibes.length >= 2 ? activeVibes[1][1] : 0}%
+              </div>
+              <div className="text-sm text-muted-foreground font-medium">2nd Vibe</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Vibe Detail Modal */}
       {selectedVibe && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-background rounded-2xl max-w-md w-full p-6">
+        <div 
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+          onClick={() => setSelectedVibe(null)}
+        >
+          <div 
+            className="bg-background dark:bg-card rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-purple-100 dark:border-purple-800"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="text-center">
-              <span className="text-5xl mb-4 block">{vibeConfig[selectedVibe].emoji}</span>
-              <h3 className="text-2xl font-bold mb-2">{vibeConfig[selectedVibe].label}</h3>
-              <p className="text-muted-foreground mb-4">{vibeConfig[selectedVibe].description}</p>
-              <div className="text-4xl font-bold text-primary mb-4">
-                {averageScores[selectedVibe]}% Match
+              <span className="text-6xl mb-4 block">{vibeConfig[selectedVibe].emoji}</span>
+              <h3 className="text-2xl font-bold mb-2 text-foreground">{vibeConfig[selectedVibe].label}</h3>
+              <p className="text-muted-foreground mb-4 text-lg">{vibeConfig[selectedVibe].description}</p>
+              <div className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
+                {averageScores[selectedVibe]}% Intensity
               </div>
+              <VibeIntensity score={averageScores[selectedVibe]} size="xl" showLabel={false} />
               <button
                 onClick={() => setSelectedVibe(null)}
-                className="bg-primary text-primary-foreground px-6 py-2 rounded-full font-semibold hover:bg-primary/90 transition-colors"
+                className="mt-6 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl"
               >
-                Got it!
+                Amazing!
               </button>
             </div>
           </div>

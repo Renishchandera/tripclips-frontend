@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import VideoItem from "./VideoItem";
 import { useUser } from './hooks/useUser'; // Adjust path as needed
-
+import { Button } from './ui/button';
+import { Link } from 'react-router';
 export default function UploadedVideos({ userId = null }) {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,35 +36,6 @@ export default function UploadedVideos({ userId = null }) {
     }
   };
 
-  // Sample videos for fallback (optional)
-  const sampleVideos = [
-    {
-      _id: "vid1",
-      title: "Exploring Bali Beaches",
-      uploadedBy: {
-        _id: "user123",
-        username: "My Trail",
-        avatarUrl: "https://randomuser.me/api/portraits/men/32.jpg"
-      },
-      thumbnailUrl: "https://i.ytimg.com/vi/dTsAQuIiuV0/hq720.jpg",
-      viewsCount: 1200,
-      duration: "10:30",
-      createdAt: new Date().toISOString()
-    },
-    {
-      _id: "vid2",
-      title: "Solo Travel in Japan",
-      uploadedBy: {
-        _id: "user123",
-        username: "My Trail",
-        avatarUrl: "https://randomuser.me/api/portraits/women/44.jpg"
-      },
-      thumbnailUrl: "https://i.ytimg.com/vi/E6EgT2x8xHc/hq720.jpg",
-      viewsCount: 3000,
-      duration: "15:45",
-      createdAt: new Date().toISOString()
-    },
-  ];
 
   if (loading) {
     return (
@@ -87,7 +59,7 @@ export default function UploadedVideos({ userId = null }) {
     );
   }
 
-  const displayVideos = videos.length > 0 ? videos : sampleVideos;
+  const displayVideos = videos > 0 ? videos : [];
   console.log('Displaying videos:', displayVideos);
   return (
     <div>
@@ -96,9 +68,8 @@ export default function UploadedVideos({ userId = null }) {
           {userId ? "Uploaded Videos" : "My Uploaded Videos"}
         </h2>
         {videos.length === 0 && !loading && (
-          <p className="text-gray-500 mt-2">
-            {userId ? "This user hasn't uploaded any videos yet." : "You haven't uploaded any videos yet."}
-          </p>
+         
+          <NoVideosPlaceholder isCurrentUser={!userId} />
         )}
       </div>
       
@@ -111,33 +82,18 @@ export default function UploadedVideos({ userId = null }) {
   );
 }
 
-// Helper function to format video data for VideoItem component
-function formatVideoData(video) {
-  // Check if it's already in the YouTube API format
-  if (video.items && video.items.snippet) {
-    return video;
-  }
-  
-  // Convert from our database format to YouTube API-like format
-  return {
-    items: {
-      id: video._id,
-      snippet: {
-        title: video.title,
-        channelId: video.uploadedBy?._id,
-        channelTitle: video.uploadedBy?.username,
-        thumbnails: {
-          maxres: { url: video.thumbnailUrl },
-          default: { url: video.uploadedBy?.avatarUrl },
-        },
-        publishedAt: video.createdAt
-      },
-      statistics: { 
-        viewCount: video.viewsCount 
-      },
-      contentDetails: {
-        duration: video.duration
-      }
-    }
-  };
+
+function NoVideosPlaceholder({ isCurrentUser }) {
+  return (
+    <div className="text-center py-16 text-muted-foreground">
+      <h3 className="text-xl font-semibold mb-2">
+        {isCurrentUser ? "You haven't uploaded any videos yet." : "This user hasn't uploaded any videos yet."}
+      </h3>
+      {isCurrentUser && (
+        <Button asChild className="bg-primary text-primary-foreground hover:brightness-105 mt-4">
+              <Link to="/upload">Upload New Video</Link>
+        </Button>
+      )}
+    </div>
+  );
 }

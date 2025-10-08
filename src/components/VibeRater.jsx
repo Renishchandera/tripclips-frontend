@@ -82,7 +82,7 @@ const ScoreButton = ({ score, isSelected, onSelect, color }) => {
         flex flex-col items-center p-3 rounded-xl transition-all duration-200 border-2
         ${isSelected 
           ? `bg-gradient-to-br ${color} text-white border-transparent shadow-md scale-105` 
-          : 'bg-background text-foreground border-muted hover:border-gray-300 hover:bg-muted/50'
+          : 'bg-background text-foreground border-border hover:border-muted-foreground/30 hover:bg-accent/50 dark:bg-card dark:border-muted dark:hover:border-muted-foreground/50'
         }
       `}
       onClick={() => onSelect(score)}
@@ -139,12 +139,12 @@ export default function VibeRater({ placeId, placeName, onClose, onRatingComplet
 
   if (showComment) {
     return (
-      <div className="bg-background rounded-2xl p-6 max-w-md w-full mx-4 border shadow-lg">
+      <div className="bg-background dark:bg-card rounded-2xl p-6 max-w-md w-full mx-4 border border-border dark:border-muted shadow-lg">
         <div className="text-center mb-6">
           <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
             <Sparkles className="h-6 w-6 text-white" />
           </div>
-          <h3 className="text-xl font-bold mb-2">Almost done! 🎉</h3>
+          <h3 className="text-xl font-bold mb-2 text-foreground">Almost done! 🎉</h3>
           <p className="text-muted-foreground text-sm">
             Add a comment to help other travelers
           </p>
@@ -154,24 +154,24 @@ export default function VibeRater({ placeId, placeName, onClose, onRatingComplet
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           placeholder="What made this place special? (optional)"
-          className="w-full h-24 p-3 border rounded-xl resize-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
+          className="w-full h-24 p-3 border border-border dark:border-muted rounded-xl resize-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm bg-background dark:bg-card text-foreground placeholder:text-muted-foreground"
         />
 
         <div className="flex gap-3 mt-6">
           <Button
             variant="outline"
             onClick={() => setShowComment(false)}
-            className="flex-1"
+            className="flex-1 border-border dark:border-muted text-foreground hover:bg-accent dark:hover:bg-muted"
           >
             Back
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex-1 bg-primary hover:bg-primary/90"
+            className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             {isSubmitting ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current" />
             ) : (
               <>
                 <Send className="h-4 w-4 mr-2" />
@@ -185,12 +185,12 @@ export default function VibeRater({ placeId, placeName, onClose, onRatingComplet
   }
 
   return (
-    <div className="bg-background rounded-2xl p-6 max-w-md w-full mx-4 border shadow-lg">
+    <div className="bg-background dark:bg-card rounded-2xl p-6 max-w-md w-full mx-4 border border-border dark:border-muted shadow-lg">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-purple-500" />
-          <span className="font-semibold">Rate the Vibes</span>
+          <span className="font-semibold text-foreground">Rate the Vibes</span>
         </div>
         <button
           onClick={onClose}
@@ -217,7 +217,7 @@ export default function VibeRater({ placeId, placeName, onClose, onRatingComplet
       {/* Current Vibe */}
       <div className="text-center mb-6">
         <div className="text-4xl mb-3">{currentConfig.emoji}</div>
-        <h3 className="text-lg font-semibold mb-1">{currentConfig.label}</h3>
+        <h3 className="text-lg font-semibold mb-1 text-foreground">{currentConfig.label}</h3>
         <p className="text-muted-foreground text-sm">{currentConfig.question}</p>
       </div>
 
@@ -241,6 +241,7 @@ export default function VibeRater({ placeId, placeName, onClose, onRatingComplet
           onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
           disabled={currentStep === 0}
           size="sm"
+          className="text-foreground hover:bg-accent dark:hover:bg-muted"
         >
           Back
         </Button>
@@ -249,6 +250,7 @@ export default function VibeRater({ placeId, placeName, onClose, onRatingComplet
           variant="ghost"
           onClick={() => setCurrentStep(Math.min(vibeTypes.length - 1, currentStep + 1))}
           size="sm"
+          className="text-foreground hover:bg-accent dark:hover:bg-muted"
         >
           Skip
         </Button>

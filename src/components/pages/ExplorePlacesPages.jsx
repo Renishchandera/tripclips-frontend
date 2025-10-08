@@ -25,7 +25,7 @@ export default function ExplorePlacesPage() {
     category: activeCategory,
     sortBy
   });
-
+  console.log("Fetched places:", places);
   const getFilterParams = () => {
     switch (activeCategory) {
       case 'popular':

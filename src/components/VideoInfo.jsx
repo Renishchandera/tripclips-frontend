@@ -16,6 +16,7 @@ import SubscribeButton from "./SubscribeButton";
 import LikeButton from "./LikeButton";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
+import SaveButton from "./SaveButton";
 
 dayjs.extend(relativeTime);
 
@@ -200,7 +201,7 @@ export default function VideoInfo({ video, ...props }) {
 
       {/* Actions (like, share, save) */}
       <div className="flex items-center justify-start gap-4">
-        <LikeButton likedByUser={video?.likedByUser} initialLikesCount={video?.likesCount} videoId={video?._id}/>
+        <LikeButton likedByUser={video?.likedByUser} initialLikesCount={video?.likesCount} videoId={video?._id} />
 
         <div className="relative" ref={shareContainerRef}>
           <button
@@ -216,7 +217,7 @@ export default function VideoInfo({ video, ...props }) {
 
           {/* Share Options Dropdown */}
           {showShareOptions && (
-            <div 
+            <div
               className="absolute top-full left-0 mt-2 w-48 bg-background border border-border rounded-lg shadow-lg z-10"
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
@@ -237,13 +238,14 @@ export default function VideoInfo({ video, ...props }) {
           )}
         </div>
 
-        {/* <button
-          aria-label="Save"
-          className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 transition"
-        >
-          <Plus size={18} />
-          <span className="text-sm">Save</span>
-        </button> */}
+       {/* // Full version with dropdown */}
+        <SaveButton
+          entityType="Video"
+          entityId={video._id}
+          entityData={video}
+          variant="outline"
+          showLabel={false}
+        />
       </div>
 
       <hr className="border-border" />
@@ -262,7 +264,7 @@ export default function VideoInfo({ video, ...props }) {
           </div>
         </NavLink>
 
-        <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser} isCurrentUser={false}/>
+        <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser} isCurrentUser={false} />
       </div>
 
       <VideoDescription description={video?.description} />
