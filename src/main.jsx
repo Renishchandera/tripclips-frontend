@@ -2,11 +2,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import {store} from './store/store';
+import { Provider } from 'react-redux';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import ExploreContent from './components/pages/ExploreContent';
 import VideoPlayerPage from './components/pages/VideoPlayerPage';
 import TrailPage from './components/pages/TrailPage';
-import ExplorePageLoader from './lib/loaders/explorePageLoader';
+// import ExplorePageLoader from './lib/loaders/explorePageLoader';
 import VideoPlayerPageLoader from './lib/loaders/videoPlayerPageLoader';
 import Login from './components/pages/Login';
 import SignUp from './components/pages/Signup';
@@ -35,6 +37,7 @@ import AdminUsers from './components/admin/AdminUsers';
 import AdminAnalytics from './components/admin/AdminAnalytics';
 import AdminSettings from './components/admin/AdminSettings';
 import AdminModeration from './components/admin/AdminModeration';
+import ComingSoonLanding from './components/pages/ComingSoonLanding';
 
 const router = createBrowserRouter([
   {
@@ -43,7 +46,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true, element: <ExploreContent />,
-        loader: ExplorePageLoader
+        // loader: ExplorePageLoader
       },
       {
         path: "search", element: <SearchResultsPage />,
@@ -126,16 +129,26 @@ const router = createBrowserRouter([
     element: <Logout />
   },
   {
+    path: "/ComingSoon",
+    element: <ComingSoonLanding />
+  },
+  {
     path: "*",
     element: <ErrorPage />
   },
+
 
 ]);
 
 
 createRoot(document.getElementById('root')).render(
   // <StrictMode>
-  <ThemeProvider>    <RouterProvider router={router} /></ThemeProvider>
+  <Provider store={store}>
+    <ThemeProvider>
+      <RouterProvider router={router} />
+    </ThemeProvider>
+  </Provider>
+
 
   // </StrictMode>,
 )

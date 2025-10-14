@@ -1,43 +1,67 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router";
 import Logo from "../Logo";
-
+import { useAppSelector, useAppDispatch } from "../hooks/redux";
+import { loginUser, clearError } from "../../store/slices/authSlice";
+import api from '../utils/axiosInstance';
 export default function SignUp() {
   const [username, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [localError, setLocalError] = useState(null);
+  
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  
+  const { isLoading, error, isAuthenticated , isLoggingIn} = useAppSelector((state) => state.auth);
+  
+  const from = location.state?.from?.pathname || "/";
 
-  const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, navigate, from]);
+
+  // Clear errors when component unmounts
+  useEffect(() => {
+    return () => {
+      dispatch(clearError());
+    };
+  }, [dispatch]);
 
   const handleSignUp = async (e) => {
     e.preventDefault();
-    setError(null);
+    setLocalError(null);
 
     if (password !== confirmPassword) {
-      return setError("Passwords do not match ❌");
+      return setLocalError("Passwords do not match ❌");
     }
 
-    setLoading(true);
+    // For now, we'll use the loginUser action since signup might return token directly
+    // You can create a separate signupUser action in your authSlice if needed
+    const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+    
     try {
-      const res = await fetch(`${API}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password }),
-      });
+      const res = await api.post("/auth/register", {username, email, password});
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Sign up failed");
-
+      const data = await res.data;
+      //Set Cookies
       localStorage.setItem("token", data.token);
-      window.location.href = "/";
+      // if (!res.ok) throw new Error(data.message || "Sign up failed");
+
+      // Dispatch login action with the received token
+       dispatch(loginUser({ email, password }));
+
     } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+      setLocalError(err.message);
     }
   };
+
+  const displayError = localError || error;
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -57,13 +81,17 @@ export default function SignUp() {
             Create an account and begin sharing your travel stories with the world.
           </p>
         </div>
-         <span className="text-white opacity-50 absolute bottom-0 z-10 px-8"><a href="https://www.pexels.com/photo/woman-wearing-blue-dress-with-umbrella-during-sunset-2070485/" target="_blank">Photo by Atlantic Ambience</a></span>
+        <span className="text-white opacity-50 absolute bottom-0 z-10 px-8">
+          <a href="https://www.pexels.com/photo/woman-wearing-blue-dress-with-umbrella-during-sunset-2070485/" target="_blank">
+            Photo by Atlantic Ambience
+          </a>
+        </span>
       </div>
 
       {/* Right Side (Form) */}
       <div className="flex w-full lg:w-1/2 items-center justify-center p-8 bg-card dark:bg-card/95">
         <div className="w-full max-w-md animate-fadeIn">
-           {/* Logo */}
+          {/* Logo */}
           <div className="text-center mb-8">
             <Logo size="lg" className="justify-center" />
           </div>
@@ -75,9 +103,9 @@ export default function SignUp() {
             Join TripClips and be part of a community of explorers
           </p>
 
-          {error && (
+          {displayError && (
             <p className="text-red-500 text-sm text-center mb-4 animate-shake">
-              {error}
+              {displayError}
             </p>
           )}
 
@@ -148,10 +176,10 @@ export default function SignUp() {
             {/* Submit */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={isLoggingIn}
               className="w-full py-2 rounded-lg bg-primary text-primary-foreground font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition disabled:opacity-50"
             >
-              {loading ? "Signing up..." : "Sign Up"}
+              {isLoggingIn ? "Signing up..." : "Sign Up"}
             </button>
           </form>
 

@@ -59,7 +59,7 @@ export default function UploadedVideos({ userId = null }) {
     );
   }
 
-  const displayVideos = videos > 0 ? videos : [];
+  const displayVideos = videos.length > 0 ? videos : [];
   console.log('Displaying videos:', displayVideos);
   return (
     <div>

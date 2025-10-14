@@ -47,9 +47,9 @@ export default function AccountInfo({ currentUserInfo }) {
         <div className="space-y-2">
           <label className="block text-sm font-medium text-muted-foreground">Member Since</label>
           <div className="p-3 border rounded-md bg-muted/50 text-foreground">
-            {currentUserInfo?.joinDate || "Error fetching date ❌"} 
+            {(currentUserInfo?.createdAt) || "Error fetching date ❌"} 
             {/* total time till join date*/}
-            {` (${Math.floor((new Date() - new Date(currentUserInfo?.joinDate)) / (1000 * 60 * 60 * 24 * 30))} months ago)`}
+            {` (${Math.floor((new Date() - new Date(currentUserInfo?.createdAt)) / (1000 * 60 * 60 * 24 * 30))} months ago)`}
 
           </div>
         </div>

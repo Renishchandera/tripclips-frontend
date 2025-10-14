@@ -1,39 +1,40 @@
 import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router";
 import Logo from "../Logo";
+import { useAppSelector, useAppDispatch } from "../hooks/redux";
+import { loginUser, clearError } from "../../store/slices/authSlice";
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, SetShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const [showPassword, setShowPassword] = useState(false);
+  
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  const { isLoading, error, isAuthenticated, isLogginIn } = useAppSelector((state) => state.auth);
+  console.log(isLogginIn, isLoading,error, isAuthenticated);
+  const from = location.state?.from?.pathname || "/";
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, navigate, from]);
+
+  // Clear errors when component unmounts or when fields change
+  useEffect(() => {
+    return () => {
+      dispatch(clearError());
+    };
+  }, [dispatch]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch(`${API}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Login failed");
-
-      localStorage.setItem("token", data.token);
-      navigate("/");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    dispatch(loginUser({ email, password }));
   };
 
   return (
@@ -47,8 +48,6 @@ export default function Login() {
         />
         <div className="absolute inset-0 bg-black/40 dark:bg-black/50"></div>
         <div className="relative z-10 text-center text-white px-8">
-          
-
           <h1 className="text-4xl font-extrabold drop-shadow-lg">
             Share Your Travel Stories ✈️
           </h1>
@@ -56,14 +55,17 @@ export default function Login() {
             Join TripClips and explore the world through travel vlogs & clips.
           </p>
         </div>
-         <span className="text-white opacity-50 absolute bottom-0 z-10 px-8"><a href="https://www.pexels.com/photo/man-on-parachute-over-blue-sea-2127789/" target="_blank">Photo by Gül Işık</a></span>
-
-             </div>
+        <span className="text-white opacity-50 absolute bottom-0 z-10 px-8">
+          <a href="https://www.pexels.com/photo/man-on-parachute-over-blue-sea-2127789/" target="_blank">
+            Photo by Gül Işık
+          </a>
+        </span>
+      </div>
 
       {/* Right Side (Form) */}
       <div className="flex w-full lg:w-1/2 items-center justify-center p-8 bg-card dark:bg-card/95">
         <div className="w-full max-w-md animate-fadeIn">
-           {/* Logo */}
+          {/* Logo */}
           <div className="text-center mb-8">
             <Logo size="lg" className="justify-center" />
           </div>
@@ -114,13 +116,13 @@ export default function Login() {
                   <Eye
                     size={22}
                     className="cursor-pointer text-muted-foreground hover:text-primary transition"
-                    onClick={() => SetShowPassword(false)}
+                    onClick={() => setShowPassword(false)}
                   />
                 ) : (
                   <EyeOff
                     size={22}
                     className="cursor-pointer text-muted-foreground hover:text-primary transition"
-                    onClick={() => SetShowPassword(true)}
+                    onClick={() => setShowPassword(true)}
                   />
                 )}
               </div>
@@ -129,16 +131,16 @@ export default function Login() {
             {/* Submit */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={isLogginIn}
               className="w-full py-2 rounded-lg bg-primary text-primary-foreground font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition disabled:opacity-50"
             >
-              {loading ? "Logging in..." : "Login"}
+              {isLogginIn ? "Logging in..." : "Login"}
             </button>
           </form>
 
           {/* Extra links */}
           <p className="text-sm text-muted-foreground mt-6 text-center">
-            Don’t have an account?{" "}
+            Don't have an account?{" "}
             <a
               href="/register"
               className="text-link-blue font-medium hover:underline hover:text-primary"

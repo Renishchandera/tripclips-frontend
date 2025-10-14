@@ -8,6 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 import { useUser } from "../hooks/useUser";
 import { toast } from "sonner";
 import { useNavigate } from "react-router";
+import { useAppDispatch } from '../hooks/redux';
+import { setCredentials } from '@/store/slices/authSlice';
+
 import {
   User,
   Mail,
@@ -133,12 +136,15 @@ export default function AccountSettings() {
 
       if (Object.keys(updateData).length > 0) {
         await updateUser(updateData);
+        
       }
 
       // Reset image files and previews after successful upload
       setImageFiles({ avatar: null, banner: null });
       
       toast.success("Profile updated successfully! 🎉");
+      const dispatch = useAppDispatch();
+      dispatch(setCredentials(updateData));
       setChangesMade(false);
     } catch (error) {
       console.error("Error updating profile:", error);
