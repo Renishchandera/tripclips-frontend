@@ -38,7 +38,7 @@ export function useTrail(username = null) {
     }, [username]);
 
     // Check if this is the current user's trail
-    const isCurrentUser = currentUser && trailData && currentUser.username === trailData.username;
+    const isCurrentUser = currentUser && trailData && currentUser._id === trailData._id;
 
     const subscribe = async () => {
         if (!trailData || isCurrentUser) return;

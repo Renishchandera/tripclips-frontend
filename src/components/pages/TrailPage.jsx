@@ -3,36 +3,22 @@ import { useParams } from "react-router";
 import { useTrail } from "../hooks/useTrail";
 import TrailHeader from "../TrailHeader";
 import TrailNavTabs from "../TrailNavTabs";
-import TrailVideosGrid from "../TrailVideosGrid";
+import VideosGrid from "../UploadedVideos";
 import { Loader2 } from "lucide-react";
 import { useUser } from "../hooks/useUser";
 import { useEffect, useState, useCallback } from "react";
 
 export default function TrailPage() {
   const { trailId } = useParams();
-  const { trailData, loading, error, isCurrentUser, subscribe, unsubscribe } = useTrail(trailId);
-  const { getUserUploadedVideos } = useUser();
-  const [videos, setVideos] = useState([]);
-  const [videosLoading, setVideosLoading] = useState(true);
+  const { trailData, loading, error, isCurrentUser } = useTrail(trailId);
+  const { userVideos, videosLoading, getUserUploadedVideos } = useUser();
 
   // Memoize the fetchVideos function to prevent infinite re-renders
   const fetchVideos = useCallback(async () => {
     if (trailData?._id) {
-      try {
-        setVideosLoading(true);
-        const userVideos = await getUserUploadedVideos(trailData._id);
-        console.log("Fetched videos for trail:", userVideos);
-        setVideos(userVideos || []);
-      } catch (err) {
-        console.error("Failed to fetch videos:", err);
-        setVideos([]);
-      } finally {
-        setVideosLoading(false);
-      }
-    } else {
-      setVideosLoading(false);
+      await getUserUploadedVideos(trailData._id);
     }
-  }, [trailData?._id]);
+  }, [trailData?._id, getUserUploadedVideos]);
 
   // Fetch videos when trailData is available
   useEffect(() => {
@@ -65,22 +51,19 @@ export default function TrailPage() {
       <TrailHeader
         trailData={trailData}
         isCurrentUser={isCurrentUser}
-        onSubscribe={subscribe}
-        onUnsubscribe={unsubscribe}
       />
 
       {/* Tabs */}
       <TrailNavTabs tabs={["Videos"]} />
 
       {/* Content: Videos Grid */}
-      {videosLoading ? (
-        <div className="flex justify-center items-center py-8">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-          <span className="ml-2 text-muted-foreground">Loading videos...</span>
-        </div>
-      ) : (
-        <TrailVideosGrid videos={videos} />
-      )}
+      <VideosGrid 
+        videos={userVideos}
+        loading={videosLoading}
+        isCurrentUser={isCurrentUser}
+        title={`${trailData.username}'s Videos`}
+        onRetry={fetchVideos}
+      />
     </main>
   );
 }

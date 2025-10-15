@@ -3,10 +3,9 @@ import { Button } from "@/components/ui/button";
 import { MapPin, UserPlus, UserMinus, Edit3 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import SubscribeButton from "./SubscribeButton"; // Import the new component
-
-export default function TrailHeader({ trailData, isCurrentUser = false }) {
+export default function TrailHeader({trailData, isCurrentUser = false }) {
   const navigate = useNavigate();
-  console.log(trailData);
+  //console.log(trailData);
   const handleEditClick = () => {
     navigate("/settings?tab=account");
   };
@@ -20,7 +19,7 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
     videosCount: 48,
     channelDescription: "Welcome to my travel channel! Join me as I explore the world and share amazing experiences.",
   };
-
+  
   return (
     <div className="w-full mb-6">
       {/* Banner */}

@@ -8,8 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 import { useUser } from "../hooks/useUser";
 import { toast } from "sonner";
 import { useNavigate } from "react-router";
-import { useAppDispatch } from '../hooks/redux';
-import { setCredentials } from '@/store/slices/authSlice';
+import { useAppDispatch, useAppSelector } from '../hooks/redux';
+import { updateUserData } from '@/store/slices/authSlice';
 
 import {
   User,
@@ -25,14 +25,14 @@ import {
 import { Loader2 } from "lucide-react";
 
 export default function AccountSettings() {
-  const { 
-    user, 
-    updateUser, 
-    uploadAvatar, 
-    uploadBanner, 
-    loading: userLoading 
+  const {
+    user,
+    updateUser,
+    uploadAvatar,
+    uploadBanner,
+    loading: userLoading
   } = useUser();
-  
+
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -54,6 +54,8 @@ export default function AccountSettings() {
   const [loading, setLoading] = useState(false);
   const [changesMade, setChangesMade] = useState(false);
 
+  //const { user: reduxUser } = useAppSelector((state) => state.auth);
+
   // Initialize form when user data loads
   useEffect(() => {
     if (user) {
@@ -62,7 +64,7 @@ export default function AccountSettings() {
         channelDescription: user.channelDescription || "",
         website: user.website || ""
       });
-      
+
       setImagePreviews({
         avatar: user.avatarUrl || "",
         banner: user.bannerUrl || ""
@@ -133,24 +135,30 @@ export default function AccountSettings() {
       const updateData = Object.fromEntries(
         Object.entries(formData).filter(([_, value]) => value !== "" && value !== null)
       );
-
+      let updatedUser;
       if (Object.keys(updateData).length > 0) {
-        await updateUser(updateData);
-        
+        updatedUser = await updateUser(updateData);
+
       }
 
       // Reset image files and previews after successful upload
       setImageFiles({ avatar: null, banner: null });
-      
+
       toast.success("Profile updated successfully! 🎉");
-      const dispatch = useAppDispatch();
-      dispatch(setCredentials(updateData));
+      // 🔥 CRITICAL FIX: Update Redux store with new user data
+      // 🔥 FIX: Use updateUserData instead of setCredentials
+      // console.log(user);
+      // dispatch(updateUserData(user));
+
+      //INFO: useUser Hook handles the Synscing Inside it
+
+     
       setChangesMade(false);
     } catch (error) {
       console.error("Error updating profile:", error);
       const errorMessage = error.response?.data?.message || "Failed to update profile";
       toast.error(errorMessage);
-      
+
       // Don't reset changes on error - allow user to try again
     } finally {
       setLoading(false);

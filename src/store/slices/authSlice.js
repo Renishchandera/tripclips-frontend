@@ -6,9 +6,9 @@ export const verifyAuth = createAsyncThunk(
   'auth/verifyAuth',
   async (_, { rejectWithValue }) => {
     try {
-        //TODO: Use cookies instead of the local storage
+      //TODO: Use cookies instead of the local storage
       const token = localStorage.getItem('token');
-      
+
       if (!token) {
         return rejectWithValue('No token found');
       }
@@ -37,8 +37,8 @@ export const loginUser = createAsyncThunk(
     try {
       console.log(localStorage.getItem("token"));
       console.log(email, password);
-      const response = await api.post("/auth/login", {email, password})
-      
+      const response = await api.post("/auth/login", { email, password })
+
       // if (!response.ok) {
       //   const errorData = await response.data;
       //   throw new Error(errorData.message || 'Login failed');
@@ -92,6 +92,22 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
       //cookkiees
       localStorage.setItem('token', action.payload.token);
+    },
+    // 🔥 ADD: New reducer for updating user data only
+    // 🔥 MAKE SURE THIS REDUCER WORKS PROPERLY
+    updateUserData: (state, action) => {
+      console.log("Updating Redux user data:", action.payload);
+      if (action.payload) {
+        // If we get a full user object, replace everything
+        if (action.payload._id) {
+          state.user = action.payload;
+        } else {
+          // If we get partial data, merge it
+          state.user = { ...state.user, ...action.payload };
+        }
+        // Update localStorage to persist changes
+        localStorage.setItem('userData', JSON.stringify(state.user));
+      }
     },
   },
   extraReducers: (builder) => {
@@ -147,5 +163,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearError, setCredentials } = authSlice.actions;
+export const { clearError, setCredentials, updateUserData } = authSlice.actions;
 export default authSlice.reducer;
