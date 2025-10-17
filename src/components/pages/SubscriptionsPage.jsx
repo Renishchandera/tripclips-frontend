@@ -17,7 +17,7 @@ export default function SubscriptionsPage() {
     error, 
     refreshData 
   } = useSubscriptions();
-
+  console.log(subscribedTrails);
   // Filter videos based on category
   const filteredVideos = filterVideosByCategory(latestVideos, activeCategory);
 
@@ -101,11 +101,13 @@ export default function SubscriptionsPage() {
           </h2>
           <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
             {subscribedTrails.map((trail) => (
+            trail &&
               <SubscriptionTrailCard 
-                key={trail._id || trail?._id} 
+                key={trail?._id || trail?.createdAt} 
                 trail={trail} 
                 onSubscriptionChange={refreshData}
               />
+              
             ))}
           </div>
         </section>

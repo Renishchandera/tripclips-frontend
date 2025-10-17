@@ -218,7 +218,7 @@ export default function ItinerariesPage() {
         destinations={allDestinations}
       />
       {/* Stats Overview */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
+      {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
         <Card className="col-span-2 md:col-span-1">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-1">
@@ -271,7 +271,7 @@ export default function ItinerariesPage() {
             </p>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       {/* Itineraries Grid with Tabs */}
       <Tabs defaultValue="all" className="w-full">

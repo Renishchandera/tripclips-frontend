@@ -1,4 +1,3 @@
-// ItineraryFilters.jsx
 import { Button } from "./ui/button";
 import { Calendar, Filter, X, MapPin } from "lucide-react";
 import {
@@ -7,7 +6,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { Badge } from "./ui/badge";
@@ -29,114 +27,86 @@ export default function ItineraryFilters({
     setFilterDestination("all");
   };
 
+  const statusOptions = [
+    { value: "all", label: "All Itineraries" },
+    { value: "upcoming", label: "Upcoming Trips", badge: <Badge className="bg-blue-100 text-blue-800 text-xs mr-2">Upcoming</Badge> },
+    { value: "current", label: "Current Trips", badge: <Badge className="bg-green-100 text-green-800 text-xs mr-2">Ongoing</Badge> },
+    { value: "completed", label: "Past Trips", badge: <Badge variant="outline" className="text-xs mr-2">Completed</Badge> }
+  ];
+
+  const dateOptions = [
+    { value: "all", label: "All Dates" },
+    { value: "thisMonth", label: "This Month" },
+    { value: "nextMonth", label: "Next Month" },
+    { value: "thisYear", label: "This Year" }
+  ];
+
+  const FilterDropdown = ({ icon: Icon, label, options, value, onChange }) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="gap-1 h-9">
+          <Icon className="h-3.5 w-3.5" /> {label}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuLabel className="text-xs py-1.5">{label}</DropdownMenuLabel>
+        <DropdownMenuGroup>
+          {options.map((option) => (
+            <DropdownMenuItem 
+              key={option.value}
+              className={`text-xs py-1.5 ${value === option.value ? "bg-accent" : ""}`}
+              onClick={() => onChange(option.value)}
+            >
+              {option.badge}{option.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   return (
-    <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
-      <div>
-        <h2 className="text-lg font-semibold">Filter Itineraries</h2>
-        <p className="text-sm text-muted-foreground">
-          Narrow down your travel plans
-        </p>
+    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-4">
+      <div className="space-y-1">
+        <h2 className="text-base font-semibold">Filter Itineraries</h2>
+        <p className="text-xs text-muted-foreground">Narrow down your travel plans</p>
       </div>
       
       <div className="flex flex-wrap gap-2">
         {hasActiveFilters && (
-          <Button variant="outline" onClick={clearFilters} className="gap-1">
-            <X className="h-4 w-4" /> Clear Filters
+          <Button variant="outline" size="sm" onClick={clearFilters} className="gap-1 h-9">
+            <X className="h-3.5 w-3.5" /> Clear
           </Button>
         )}
         
-        {/* Status Filter */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="gap-1">
-              <Filter className="h-4 w-4" /> Status
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>Trip Status</DropdownMenuLabel>
-            <DropdownMenuGroup>
-              <DropdownMenuItem 
-                className={filterStatus === "all" ? "bg-accent" : ""}
-                onClick={() => setFilterStatus("all")}
-              >
-                All Itineraries
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                className={filterStatus === "upcoming" ? "bg-accent" : ""}
-                onClick={() => setFilterStatus("upcoming")}
-              >
-                <Badge className="bg-blue-100 text-blue-800 mr-2">Upcoming</Badge>
-                Upcoming Trips
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                className={filterStatus === "current" ? "bg-accent" : ""}
-                onClick={() => setFilterStatus("current")}
-              >
-                <Badge className="bg-green-100 text-green-800 mr-2">Ongoing</Badge>
-                Current Trips
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                className={filterStatus === "completed" ? "bg-accent" : ""}
-                onClick={() => setFilterStatus("completed")}
-              >
-                <Badge variant="outline" className="mr-2">Completed</Badge>
-                Past Trips
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <FilterDropdown 
+          icon={Filter}
+          label="Status"
+          options={statusOptions}
+          value={filterStatus}
+          onChange={setFilterStatus}
+        />
 
-        {/* Date Filter */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="gap-1">
-              <Calendar className="h-4 w-4" /> Date
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>Date Range</DropdownMenuLabel>
-            <DropdownMenuGroup>
-              <DropdownMenuItem 
-                className={filterDate === "all" ? "bg-accent" : ""}
-                onClick={() => setFilterDate("all")}
-              >
-                All Dates
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                className={filterDate === "thisMonth" ? "bg-accent" : ""}
-                onClick={() => setFilterDate("thisMonth")}
-              >
-                This Month
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                className={filterDate === "nextMonth" ? "bg-accent" : ""}
-                onClick={() => setFilterDate("nextMonth")}
-              >
-                Next Month
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                className={filterDate === "thisYear" ? "bg-accent" : ""}
-                onClick={() => setFilterDate("thisYear")}
-              >
-                This Year
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <FilterDropdown 
+          icon={Calendar}
+          label="Date"
+          options={dateOptions}
+          value={filterDate}
+          onChange={setFilterDate}
+        />
 
-        {/* Destination Filter - Only show if destinations exist */}
-        {destinations && destinations.length > 0 && (
+        {destinations.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="gap-1">
-                <MapPin className="h-4 w-4" /> Destination
+              <Button variant="outline" size="sm" className="gap-1 h-9">
+                <MapPin className="h-3.5 w-3.5" /> Destination
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 max-h-60 overflow-y-auto">
-              <DropdownMenuLabel>Destinations</DropdownMenuLabel>
+            <DropdownMenuContent align="end" className="w-44 max-h-48 overflow-y-auto">
+              <DropdownMenuLabel className="text-xs py-1.5">Destinations</DropdownMenuLabel>
               <DropdownMenuGroup>
                 <DropdownMenuItem 
-                  className={filterDestination === "all" ? "bg-accent" : ""}
+                  className={`text-xs py-1.5 ${filterDestination === "all" ? "bg-accent" : ""}`}
                   onClick={() => setFilterDestination("all")}
                 >
                   All Destinations
@@ -144,7 +114,7 @@ export default function ItineraryFilters({
                 {destinations.map((destination) => (
                   <DropdownMenuItem 
                     key={destination}
-                    className={filterDestination === destination ? "bg-accent" : ""}
+                    className={`text-xs py-1.5 ${filterDestination === destination ? "bg-accent" : ""}`}
                     onClick={() => setFilterDestination(destination)}
                   >
                     {destination}
