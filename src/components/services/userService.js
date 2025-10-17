@@ -66,5 +66,70 @@ export const userService = {
     async getMyTrail() {
         const response = await api.get("/users/my-trail");
         return response.data;
+    },
+    async getSocialLinks() {
+        const response = await api.get("/users/social-links");
+        return response.data;
+    },
+
+    async updateSocialLinks(linksData) {
+        const response = await api.put("/users/social-links", linksData);
+        return response.data;
+    },
+
+    async addCustomLink(linkData) {
+        const response = await api.post("/users/custom-link", linkData);
+        return response.data;
+    },
+
+    async removeCustomLink(linkIndex) {
+        const response = await api.delete(`/users/custom-link/${linkIndex}`);
+        return response.data;
+    },
+
+    // Convenience method to update website only
+    async updateWebsite(websiteUrl) {
+        const response = await api.put("/users/social-links", {
+            website: websiteUrl
+        });
+        return response.data;
+    },
+
+    // Convenience method to update specific social platform
+    async updateSocialPlatform(platform, url) {
+        const response = await api.put("/users/social-links", {
+            socialLinks: {
+                [platform]: url
+            }
+        });
+        return response.data;
+    },
+
+    // Bulk update method for multiple platforms
+    async updateMultipleSocialLinks(platforms) {
+        const response = await api.put("/users/social-links", {
+            socialLinks: platforms
+        });
+        return response.data;
+    },
+
+    // Method to clear all social links
+    async clearAllSocialLinks() {
+        const response = await api.put("/users/social-links", {
+            website: "",
+            socialLinks: {
+                youtube: "",
+                twitter: "",
+                instagram: "",
+                facebook: "",
+                tiktok: "",
+                linkedin: "",
+                github: "",
+                twitch: "",
+                discord: "",
+                customLinks: []
+            }
+        });
+        return response.data;
     }
 };
