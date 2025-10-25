@@ -4,18 +4,26 @@ import Logo from "../Logo";
 import { useAppSelector, useAppDispatch } from "../hooks/redux";
 import { loginUser, clearError } from "../../store/slices/authSlice";
 import api from '../utils/axiosInstance';
+
 export default function SignUp() {
   const [username, setName] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [localError, setLocalError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({
+    username: "",
+    displayName: "",
+    email: "",
+    password: ""
+  });
   
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   
-  const { isLoading, error, isAuthenticated , isLoggingIn} = useAppSelector((state) => state.auth);
+  const { isLoading, error, isAuthenticated, isLoggingIn } = useAppSelector((state) => state.auth);
   
   const from = location.state?.from?.pathname || "/";
 
@@ -33,35 +41,118 @@ export default function SignUp() {
     };
   }, [dispatch]);
 
+  // Validation functions
+  const validateUsername = (value) => {
+    if (value.length < 3) return "Username must be at least 3 characters";
+    if (value.length > 20) return "Username cannot exceed 20 characters";
+    if (!/^[a-zA-Z0-9]([a-zA-Z0-9_-]{1,18}[a-zA-Z0-9])?$/.test(value)) {
+      return "Username can only contain letters, numbers, underscores and hyphens, and must start and end with alphanumeric characters";
+    }
+    return "";
+  };
+
+  const validateDisplayName = (value) => {
+    if (value.length < 2) return "Display name must be at least 2 characters";
+    if (value.length > 30) return "Display name cannot exceed 30 characters";
+    if (!/^[a-zA-Z0-9]([a-zA-Z0-9 _-]{0,28}[a-zA-Z0-9])?$/.test(value)) {
+      return "Display name can only contain letters, numbers, spaces, underscores and hyphens, and must start and end with alphanumeric characters";
+    }
+    return "";
+  };
+
+  const validateEmail = (value) => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return "Please enter a valid email address";
+    }
+    return "";
+  };
+
+  const validatePassword = (value) => {
+    if (value.length < 6) return "Password must be at least 6 characters";
+    return "";
+  };
+
+  // Real-time validation
+  const handleUsernameChange = (value) => {
+    setName(value);
+    setFieldErrors(prev => ({
+      ...prev,
+      username: validateUsername(value)
+    }));
+  };
+
+  const handleDisplayNameChange = (value) => {
+    setDisplayName(value);
+    setFieldErrors(prev => ({
+      ...prev,
+      displayName: validateDisplayName(value)
+    }));
+  };
+
+  const handleEmailChange = (value) => {
+    setEmail(value);
+    setFieldErrors(prev => ({
+      ...prev,
+      email: validateEmail(value)
+    }));
+  };
+
+  const handlePasswordChange = (value) => {
+    setPassword(value);
+    setFieldErrors(prev => ({
+      ...prev,
+      password: validatePassword(value)
+    }));
+  };
+
   const handleSignUp = async (e) => {
     e.preventDefault();
     setLocalError(null);
+
+    // Validate all fields
+    const usernameError = validateUsername(username);
+    const displayNameError = validateDisplayName(displayName);
+    const emailError = validateEmail(email);
+    const passwordError = validatePassword(password);
+
+    if (usernameError || displayNameError || emailError || passwordError) {
+      setFieldErrors({
+        username: usernameError,
+        displayName: displayNameError,
+        email: emailError,
+        password: passwordError
+      });
+      return;
+    }
 
     if (password !== confirmPassword) {
       return setLocalError("Passwords do not match ❌");
     }
 
-    // For now, we'll use the loginUser action since signup might return token directly
-    // You can create a separate signupUser action in your authSlice if needed
-    const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
-    
     try {
-      const res = await api.post("/auth/register", {username, email, password});
+      const res = await api.post("/auth/register", {
+        username, 
+        email, 
+        password, 
+        displayName
+      });
 
       const data = await res.data;
-      //Set Cookies
+      
+      // Set token in localStorage
       localStorage.setItem("token", data.token);
-      // if (!res.ok) throw new Error(data.message || "Sign up failed");
-
-      // Dispatch login action with the received token
-       dispatch(loginUser({ email, password }));
+      
+      // Dispatch login action
+      dispatch(loginUser({ email, password }));
 
     } catch (err) {
-      setLocalError(err.message);
+      setLocalError(err.response?.data?.error || err.message);
     }
   };
 
   const displayError = localError || error;
+  const hasFieldErrors = Object.values(fieldErrors).some(error => error !== "");
+  const isFormValid = username && displayName && email && password && confirmPassword && !hasFieldErrors;
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -113,55 +204,100 @@ export default function SignUp() {
             {/* Username */}
             <div>
               <label className="block text-sm font-medium text-muted-foreground mb-1">
-                Username
+                Username *
               </label>
               <input
                 type="text"
                 value={username}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => handleUsernameChange(e.target.value)}
+                required
+                placeholder="john_doe_1207"
+                name="username"
+                className={`w-full px-4 py-2 rounded-lg border bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition ${
+                  fieldErrors.username ? 'border-red-500' : 'border-input'
+                }`}
+              />
+              {fieldErrors.username && (
+                <p className="text-red-500 text-xs mt-1">{fieldErrors.username}</p>
+              )}
+              <p className="text-xs text-muted-foreground mt-1">
+                3-20 characters, letters, numbers, _ and - only
+              </p>
+            </div>
+
+            {/* Display Name */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-1">
+                Display Name (Channel Name) *
+              </label>
+              <input
+                type="text"
+                value={displayName}
+                onChange={(e) => handleDisplayNameChange(e.target.value)}
                 required
                 placeholder="John Doe"
-                name="username"
-                className="w-full px-4 py-2 rounded-lg border border-input bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+                name="displayName"
+                className={`w-full px-4 py-2 rounded-lg border bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition ${
+                  fieldErrors.displayName ? 'border-red-500' : 'border-input'
+                }`}
               />
+              {fieldErrors.displayName && (
+                <p className="text-red-500 text-xs mt-1">{fieldErrors.displayName}</p>
+              )}
+              <p className="text-xs text-muted-foreground mt-1">
+                2-30 characters, can include spaces
+              </p>
             </div>
 
             {/* Email */}
             <div>
               <label className="block text-sm font-medium text-muted-foreground mb-1">
-                Email
+                Email *
               </label>
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => handleEmailChange(e.target.value)}
                 required
                 placeholder="you@example.com"
                 name="email"
-                className="w-full px-4 py-2 rounded-lg border border-input bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+                className={`w-full px-4 py-2 rounded-lg border bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition ${
+                  fieldErrors.email ? 'border-red-500' : 'border-input'
+                }`}
               />
+              {fieldErrors.email && (
+                <p className="text-red-500 text-xs mt-1">{fieldErrors.email}</p>
+              )}
             </div>
 
             {/* Password */}
             <div>
               <label className="block text-sm font-medium text-muted-foreground mb-1">
-                Password
+                Password *
               </label>
               <input
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => handlePasswordChange(e.target.value)}
                 required
                 placeholder="********"
                 name="password"
-                className="w-full px-4 py-2 rounded-lg border border-input bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition"
+                className={`w-full px-4 py-2 rounded-lg border bg-background/70 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition ${
+                  fieldErrors.password ? 'border-red-500' : 'border-input'
+                }`}
               />
+              {fieldErrors.password && (
+                <p className="text-red-500 text-xs mt-1">{fieldErrors.password}</p>
+              )}
+              <p className="text-xs text-muted-foreground mt-1">
+                At least 6 characters
+              </p>
             </div>
 
             {/* Confirm Password */}
             <div>
               <label className="block text-sm font-medium text-muted-foreground mb-1">
-                Confirm Password
+                Confirm Password *
               </label>
               <input
                 type="password"
@@ -176,8 +312,8 @@ export default function SignUp() {
             {/* Submit */}
             <button
               type="submit"
-              disabled={isLoggingIn}
-              className="w-full py-2 rounded-lg bg-primary text-primary-foreground font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition disabled:opacity-50"
+              disabled={isLoggingIn || !isFormValid}
+              className="w-full py-2 rounded-lg bg-primary text-primary-foreground font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoggingIn ? "Signing up..." : "Sign Up"}
             </button>

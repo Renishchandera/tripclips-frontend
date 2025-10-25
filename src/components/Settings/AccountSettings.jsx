@@ -43,8 +43,10 @@ export default function AccountSettings() {
 
   const [formData, setFormData] = useState({
     username: "",
+    displayName: "",
     channelDescription: "",
     website: ""
+
   });
 
   const [socialLinks, setSocialLinks] = useState({
@@ -84,7 +86,8 @@ export default function AccountSettings() {
       setFormData({
         username: user.username || "",
         channelDescription: user.channelDescription || "",
-        website: user.website || ""
+        website: user.website || "",
+        displayName: user.displayName || ""
       });
 
       setImagePreviews({
@@ -447,7 +450,19 @@ export default function AccountSettings() {
                     required
                   />
                 </div>
-
+                <div className="space-y-2">
+                  <Label htmlFor="displayName" className="text-sm font-medium">
+                    Display Name *
+                  </Label>
+                  <Input
+                    id="displayName"
+                    value={formData.displayName}
+                    onChange={(e) => handleInputChange('displayName', e.target.value)}
+                    placeholder="Enter your Display Name"
+                    className="h-9 text-sm"
+                    required
+                  />
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="website" className="text-sm font-medium flex items-center gap-1">
                     <Globe className="h-3 w-3" />
