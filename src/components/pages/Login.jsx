@@ -100,7 +100,7 @@ export default function Login() {
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-1">
+               <label className="block text-sm font-medium text-muted-foreground mb-1">
                 Password
               </label>
               <div className="flex items-center rounded-lg border border-input bg-background/70 pr-2 focus-within:ring-2 focus-within:ring-primary">

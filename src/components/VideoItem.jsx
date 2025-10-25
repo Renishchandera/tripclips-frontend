@@ -76,7 +76,7 @@ export default function VideoItem({ video }) {
         {/* Channel Avatar */}
         {video?.uploadedBy && (
           <Link 
-            to={`/trail/${video.uploadedBy._id}`}
+            to={`/trail/${video.uploadedBy.username}`}
             className="flex-shrink-0"
           >
             <img
@@ -106,7 +106,7 @@ export default function VideoItem({ video }) {
           )}
 
           {/* Metadata - Responsive layout */}
-          <div className="text-sm text-muted-foreground">
+          <div className="text-xs text-muted-foreground lg:text-sm">
             {/* Base metadata - always visible */}
             <div className="flex items-center flex-wrap gap-x-1.5">
               <span className="whitespace-nowrap">{formatViews(video?.viewsCount)}</span>

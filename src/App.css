@@ -2,7 +2,7 @@
 
 /* Variables (adjust as needed) */
 :root {
-  --tcd-app-topbar-height: 60px;
+  --tcd-app-topbar-height: 2rem;
   --tcd-app-sidebar-width: 16rem;
   /* 64 in tailwind */
 }

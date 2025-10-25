@@ -23,7 +23,7 @@ export default function Topbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full h-16 z-50 flex items-center justify-between px-6 bg-background/90 backdrop-blur-md border-b border-border shadow-sm">
+    <header className="fixed top-0 left-0 w-full h-12 z-50 flex items-center justify-between px-6 bg-background/90 backdrop-blur-md border-b border-border shadow-sm">
 
       {/* Logo */}
       <div className="flex items-center space-x-2 font-bold text-2xl text-foreground">

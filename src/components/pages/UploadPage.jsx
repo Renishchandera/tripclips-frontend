@@ -14,6 +14,16 @@ import { Checkbox } from "../ui/checkbox";
 
 const categories = ["beaches", "mountains", "cities", "cultural", "adventure"];
 
+// Add these constants for description tips
+const DESCRIPTION_TIPS = [
+  "Add links to related content, social media, or resources",
+  "Use line breaks for better readability",
+  "Include timestamps if needed (0:00 - Introduction)",
+  "Mention equipment or locations used in the video"
+];
+
+
+
 export default function UploadPage() {
   const [videoFile, setVideoFile] = useState(null);
   const [thumbnailFile, setThumbnailFile] = useState(null);
@@ -28,6 +38,9 @@ export default function UploadPage() {
   });
   const [tagInput, setTagInput] = useState("");
   const [status, setStatus] = useState(null); // success | error | null
+
+  const [showDescriptionTips, setShowDescriptionTips] = useState(false);
+
   const videoInputRef = useRef(null);
   const thumbInputRef = useRef(null);
 
@@ -69,10 +82,10 @@ export default function UploadPage() {
       const sigRes = await api.get("/videos/cloudinary-signature");
       console.log(sigRes);
       const { timestamp, signature, cloudName, apiKey } = sigRes.data;
-        console.log(timestamp);
-        console.log(signature);
-        console.log(cloudName);
-        console.log(apiKey);
+      console.log(timestamp);
+      console.log(signature);
+      console.log(cloudName);
+      console.log(apiKey);
       // 2. Upload video
       const data = new FormData();
       data.append("file", videoFile);
@@ -85,7 +98,7 @@ export default function UploadPage() {
         `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`,
         data,
         {
-         headers: { "Content-Type": "multipart/form-data" }, 
+          headers: { "Content-Type": "multipart/form-data" },
           onUploadProgress: (e) =>
             setUploadProgress(Math.round((e.loaded * 100) / e.total)),
         }
@@ -193,14 +206,79 @@ export default function UploadPage() {
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
             />
-            <Textarea
+            {/* <Textarea
               placeholder="Description"
               rows={4}
               value={formData.description}
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-            />
+            /> */}
+            {/* // Enhanced Textarea with character count and tips */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">Description</label>
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs ${formData.description.length > 2000 ? 'text-red-500' : 'text-muted-foreground'
+                    }`}>
+                    {formData.description.length}/2000
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowDescriptionTips(!showDescriptionTips)}
+                    className="h-6 px-2 text-xs"
+                  >
+                    💡 Tips
+                  </Button>
+                </div>
+              </div>
+
+              <Textarea
+                placeholder="Tell viewers about your video. You can include links, timestamps, and important information..."
+                rows={6}
+                value={formData.description}
+                onChange={(e) => {
+                  if (e.target.value.length <= 2000) {
+                    setFormData({ ...formData, description: e.target.value });
+                  }
+                }}
+                className="resize-none"
+              />
+
+              {showDescriptionTips && (
+                <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                  <h4 className="text-sm font-medium mb-2">Description Tips:</h4>
+                  <ul className="text-xs space-y-1 text-blue-800 dark:text-blue-300">
+                    {DESCRIPTION_TIPS.map((tip, index) => (
+                      <li key={index}>• {tip}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {formData.description.length > 1800 && (
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  {2000 - formData.description.length} characters remaining
+                </p>
+              )}
+
+              {/* Preview of how links will appear */}
+              {formData.description.includes('http') && (
+                <div className="border rounded-lg p-3 bg-muted/30">
+                  <p className="text-xs font-medium mb-2">Link Preview:</p>
+                  <div className="text-xs text-muted-foreground space-y-1">
+                    {formData.description.split(/\s+/).filter(word => word.startsWith('http')).map((url, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <span className="text-blue-500 break-all">{url}</span>
+                        <span className="text-green-600">✓ Clickable</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Category Select */}
             {/* <Select
@@ -222,36 +300,36 @@ export default function UploadPage() {
             </Select> */}
 
             {/* Category Multi-Select (max 3) */}
-<div>
-  <p className="text-sm font-medium mb-2">Categories (up to 3)</p>
-  <div className="grid grid-cols-2 gap-2">
-    {categories.map((cat) => (
-      <label
-        key={cat}
-        className="flex items-center gap-2 cursor-pointer"
-      >
-        <Checkbox
-          checked={formData.categories?.includes(cat)}
-          onCheckedChange={(checked) => {
-            let newCats = [...(formData.categories || [])];
-            if (checked) {
-              if (newCats.length < 3) newCats.push(cat);
-            } else {
-              newCats = newCats.filter((c) => c !== cat);
-            }
-            setFormData({ ...formData, categories: newCats });
-          }}
-        />
-        <span className="capitalize">{cat}</span>
-      </label>
-    ))}
-  </div>
-  {formData.categories?.length > 3 && (
-    <p className="text-xs text-red-500 mt-1">
-      You can select up to 3 categories only.
-    </p>
-  )}
-</div>
+            <div>
+              <p className="text-sm font-medium mb-2">Categories (up to 3)</p>
+              <div className="grid grid-cols-2 gap-2">
+                {categories.map((cat) => (
+                  <label
+                    key={cat}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <Checkbox
+                      checked={formData.categories?.includes(cat)}
+                      onCheckedChange={(checked) => {
+                        let newCats = [...(formData.categories || [])];
+                        if (checked) {
+                          if (newCats.length < 3) newCats.push(cat);
+                        } else {
+                          newCats = newCats.filter((c) => c !== cat);
+                        }
+                        setFormData({ ...formData, categories: newCats });
+                      }}
+                    />
+                    <span className="capitalize">{cat}</span>
+                  </label>
+                ))}
+              </div>
+              {formData.categories?.length > 3 && (
+                <p className="text-xs text-red-500 mt-1">
+                  You can select up to 3 categories only.
+                </p>
+              )}
+            </div>
 
 
             {/* Tags Input */}

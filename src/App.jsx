@@ -8,9 +8,7 @@ import NavigationProgress from './components/navigation/NavigationProcess';
 import PageTransition from './components/navigation/PageTransition';
 import { useState } from 'react';
 function App() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isSidebarHidden, setIsSidebarHidden] = useState(true);
-
+ 
   return (
     <div className="tcd-app bg-background text-primary flex flex-col h-screen">
       <NavigationProgress />

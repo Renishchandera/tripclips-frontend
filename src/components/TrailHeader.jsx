@@ -100,8 +100,10 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
                 {/* Channel Name and Stats */}
                 <div className="space-y-2">
                   <h1 className="text-2xl md:text-3xl font-bold text-foreground truncate">
-                    {safeTrailData.username}
+                    {safeTrailData.displayName}
                   </h1>
+
+                  <span className="text-muted-background md:text-sm font-bold truncate">@{safeTrailData.username}</span>
                   
                   <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                     <div className="flex items-center gap-1.5 font-medium">

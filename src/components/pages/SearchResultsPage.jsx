@@ -136,7 +136,7 @@ export default function SearchResultsPage() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {videos.map((item, i) => (
             <VideoItem key={item._id || i} video={item} />
           ))}

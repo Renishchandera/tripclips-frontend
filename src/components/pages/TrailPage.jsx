@@ -10,6 +10,7 @@ import { useEffect, useState, useCallback } from "react";
 
 export default function TrailPage() {
   const { trailId } = useParams();
+  
   const { trailData, loading, error, isCurrentUser } = useTrail(trailId);
   const { userVideos, videosLoading, getUserUploadedVideos } = useUser();
 
