@@ -6,8 +6,11 @@ import MainContentStyles from './css/MainContentStyles.module.css';
 import { Toaster } from 'sonner'; // Add this import
 import NavigationProgress from './components/navigation/NavigationProcess';
 import PageTransition from './components/navigation/PageTransition';
-
+import { useState } from 'react';
 function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isSidebarHidden, setIsSidebarHidden] = useState(true);
+
   return (
     <div className="tcd-app bg-background text-primary flex flex-col h-screen">
       <NavigationProgress />
@@ -23,7 +26,7 @@ function App() {
 
       <div className="flex flex-row flex-1 overflow-hidden">
         {/* Sidebar */}
-        <Sidebar className="w-60 bg-muted-foreground border-r border-border overflow-y-auto" />
+        <Sidebar className="bg-muted-foreground border-r border-border overflow-y-auto" />
 
         {/* Main Content Area */}
         <section

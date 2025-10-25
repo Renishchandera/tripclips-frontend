@@ -1,6 +1,6 @@
 // src/components/TrailHeader.jsx
 import { Button } from "@/components/ui/button";
-import { Globe, Link2, ExternalLink, Users, Calendar, Video, Eye, Edit3 } from "lucide-react";
+import { ExternalLink, Users, Calendar, Video, Eye, Edit3 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import SubscribeButton from "./SubscribeButton";
 import { useState } from "react";
@@ -10,20 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-// Social platform icons and labels
-const socialPlatforms = {
-  website: { icon: Globe, label: "Website", color: "text-blue-600 dark:text-blue-400" },
-  youtube: { icon: null, label: "YouTube", color: "text-red-600 dark:text-red-400" },
-  twitter: { icon: null, label: "X", color: "text-gray-800 dark:text-gray-200" },
-  instagram: { icon: null, label: "Instagram", color: "text-pink-600 dark:text-pink-400" },
-  facebook: { icon: null, label: "Facebook", color: "text-blue-600 dark:text-blue-400" },
-  tiktok: { icon: null, label: "TikTok", color: "text-gray-800 dark:text-gray-200" },
-  linkedin: { icon: null, label: "LinkedIn", color: "text-blue-700 dark:text-blue-500" },
-  github: { icon: null, label: "GitHub", color: "text-gray-800 dark:text-gray-200" },
-  twitch: { icon: null, label: "Twitch", color: "text-purple-600 dark:text-purple-400" },
-  discord: { icon: null, label: "Discord", color: "text-indigo-600 dark:text-indigo-400" }
-};
+import { SOCIAL_PLATFORMS } from '@/constants/socialPlatforms';
+import { getAvailableLinks, formatUrl } from '@/utils/socialLinks';
 
 export default function TrailHeader({ trailData, isCurrentUser = false }) {
   const navigate = useNavigate();
@@ -45,63 +33,12 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
     socialLinks: {},
     createdAt: new Date().toISOString()
   };
+  console.log("Trail Page :  Safe Trail Datas", safeTrailData);
 
-  // Get all available links
-  const getAvailableLinks = () => {
-    const links = [];
-    
-    // Add website if available
-    if (safeTrailData.website) {
-      links.push({
-        type: 'website',
-        url: safeTrailData.website,
-        ...socialPlatforms.website
-      });
-    }
-    
-    // Add social links
-    if (safeTrailData.socialLinks) {
-      Object.entries(safeTrailData.socialLinks).forEach(([platform, url]) => {
-        if (url && socialPlatforms[platform] && platform !== 'customLinks') {
-          links.push({
-            type: platform,
-            url,
-            ...socialPlatforms[platform]
-          });
-        }
-      });
-      
-      // Add custom links
-      if (safeTrailData.socialLinks.customLinks) {
-        safeTrailData.socialLinks.customLinks.forEach((link, index) => {
-          links.push({
-            type: 'custom',
-            url: link.url,
-            title: link.title,
-            icon: Link2,
-            color: "text-blue-600 dark:text-blue-400"
-          });
-        });
-      }
-    }
-    
-    return links;
-  };
-
-  const allLinks = getAvailableLinks();
+  const allLinks = getAvailableLinks(safeTrailData);
   const hasLinks = allLinks.length > 0;
   const hasDescription = safeTrailData.channelDescription;
   const hasExtendedContent = hasDescription || hasLinks;
-
-  // Format URL for display
-  const formatUrl = (url) => {
-    try {
-      const urlObj = new URL(url);
-      return urlObj.hostname.replace('www.', '');
-    } catch {
-      return url.length > 20 ? url.substring(0, 20) + '...' : url;
-    }
-  };
 
   // Format join date
   const formatJoinDate = (dateString) => {
@@ -142,7 +79,7 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
               <img
                 src={safeTrailData.avatarUrl}
                 alt="Trail Profile"
-                className="w-20 h-20 md:w-24 md:h-24 rounded-2xl border-4 border-background shadow-xl bg-background"
+                className="w-20 h-20 md:w-24 md:h-24 rounded-full border-4 border-background shadow-xl bg-background"
               />
               {isCurrentUser && (
                 <button
@@ -152,9 +89,10 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
                   <Edit3 size={14} className="text-muted-foreground" />
                 </button>
               )}
+              
             </div>
           </div>
-
+              
           {/* Channel Info */}
           <div className="flex-1 min-w-0 pt-2">
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
@@ -188,22 +126,20 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
                   </div>
                 </div>
 
-                {/* Channel Preview - Only show first line of description and first 2 links */}
+                {/* Channel Preview */}
                 {hasExtendedContent && (
                   <div className="max-w-3xl space-y-2">
-                    {/* Description Preview */}
                     {hasDescription && (
                       <p className="text-sm text-foreground leading-relaxed line-clamp-1">
                         {safeTrailData.channelDescription}
                       </p>
                     )}
                     
-                    {/* Links Preview */}
                     {hasLinks && (
                       <div className="flex flex-wrap items-center gap-2">
                         {allLinks.slice(0, 2).map((link, index) => {
-                          const IconComponent = link.icon || Globe;
-                          return (
+                          const IconComponent = link.icon;
+                          return IconComponent ? (
                             <a
                               key={`${link.type}-${index}`}
                               href={link.url}
@@ -215,10 +151,9 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
                               <IconComponent size={12} />
                               <span className="font-semibold">{link.title || formatUrl(link.url)}</span>
                             </a>
-                          );
+                          ) : null;
                         })}
                         
-                        {/* Show more indicator */}
                         {(allLinks.length > 2 || hasDescription) && (
                           <button
                             onClick={() => setShowChannelInfoModal(true)}
@@ -331,8 +266,8 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
                 <h3 className="font-semibold text-lg text-foreground">Links</h3>
                 <div className="grid gap-2">
                   {allLinks.map((link, index) => {
-                    const IconComponent = link.icon || Globe;
-                    return (
+                    const IconComponent = link.icon;
+                    return IconComponent ? (
                       <a
                         key={index}
                         href={link.url}
@@ -353,7 +288,7 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
                         </div>
                         <ExternalLink size={16} className="text-muted-foreground flex-shrink-0" />
                       </a>
-                    );
+                    ) : null;
                   })}
                 </div>
               </div>

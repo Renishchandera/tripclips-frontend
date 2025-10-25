@@ -124,7 +124,7 @@ export default function PlaceHero({ place }) {
             <div className="flex flex-wrap gap-3 pt-4">
               <Button
                 onClick={getDirections}
-                className="bg-white text-slate-900 hover:bg-white/90 font-semibold px-6"
+                className="bg-secondary text-primary hover:bg-secondary/90 font-semibold px-6"
                 size="lg"
               >
                 <Navigation className="h-5 w-5 mr-2" />
@@ -133,7 +133,7 @@ export default function PlaceHero({ place }) {
               <Button
                 variant="outline"
                 onClick={handleShare}
-                className="border-white text-white hover:bg-white/10 font-semibold px-6"
+                className="border-white text-primary hover:bg-white/10 font-semibold px-6"
                 size="lg"
               >
                 <Share2 className="h-5 w-5 mr-2" />
@@ -145,7 +145,8 @@ export default function PlaceHero({ place }) {
                 entityData={place}
                 variant="outline"
                 showLabel={false}
-                className="w-full justify-center" // For place cards
+                className="text-primary"
+                 // For place cards
               />
             </div>
           </div>

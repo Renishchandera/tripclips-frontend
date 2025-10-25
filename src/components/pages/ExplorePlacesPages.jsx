@@ -5,10 +5,10 @@ import {
   Compass, 
   TrendingUp, 
   Star, 
-  Grid3X3,
-  List,
   Search,
-  SlidersHorizontal
+  SlidersHorizontal,
+  X,
+  Navigation
 } from 'lucide-react';
 import PlaceCard from '../places/PlaceCard';
 import { usePlaces } from '../hooks/usePlaces';
@@ -16,23 +16,22 @@ import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
 import { Input } from '../ui/input';
 import { Badge } from '../ui/badge';
-import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 
 const categories = [
-  { id: 'all', name: 'All', icon: Compass, color: 'text-blue-500' },
-  { id: 'popular', name: 'Popular', icon: TrendingUp, color: 'text-orange-500' },
-  { id: 'topRated', name: 'Top Rated', icon: Star, color: 'text-yellow-500' },
-  { id: 'attraction', name: 'Attractions', emoji: '🏛️' },
-  { id: 'nature', name: 'Nature', emoji: '🌲' },
-  { id: 'cultural', name: 'Cultural', emoji: '🎨' },
-  { id: 'food', name: 'Food', emoji: '🍽️' },
-  { id: 'adventure', name: 'Adventure', emoji: '🧗' },
-  { id: 'beach', name: 'Beaches', emoji: '🏖️' },
-  { id: 'mountain', name: 'Mountains', emoji: '⛰️' }
+  { id: 'all', name: 'All', icon: Compass, color: 'text-blue-500', description: 'Discover all amazing places' },
+  { id: 'popular', name: 'Popular', icon: TrendingUp, color: 'text-orange-500', description: 'Most visited places' },
+  { id: 'topRated', name: 'Top Rated', icon: Star, color: 'text-yellow-500', description: 'Highest rated destinations' },
+  { id: 'attraction', name: 'Attractions', emoji: '🏛️', description: 'Landmarks & monuments' },
+  { id: 'nature', name: 'Nature', emoji: '🌲', description: 'Parks & natural wonders' },
+  { id: 'cultural', name: 'Cultural', emoji: '🎨', description: 'Museums & cultural sites' },
+  { id: 'food', name: 'Food', emoji: '🍽️', description: 'Restaurants & food spots' },
+  { id: 'adventure', name: 'Adventure', emoji: '🧗', description: 'Thrilling experiences' },
+  { id: 'beach', name: 'Beaches', emoji: '🏖️', description: 'Sandy shores & coasts' },
+  { id: 'mountain', name: 'Mountains', emoji: '⛰️', description: 'Peaks & hiking trails' }
 ];
 
 const sortOptions = [
-  { value: 'popularity', label: 'Popular', icon: TrendingUp },
+  { value: 'popularity', label: 'Most Popular', icon: TrendingUp },
   { value: 'averageRating', label: 'Top Rated', icon: Star },
   { value: 'trendingScore', label: 'Trending', icon: TrendingUp },
   { value: 'createdAt', label: 'Newest', icon: Compass }
@@ -42,10 +41,10 @@ export default function ExplorePlacesPage() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [sortBy, setSortBy] = useState('popularity');
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState('grid');
-  const [showFilters, setShowFilters] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
   const headerRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   const { places, loading, error, loadMore, hasMore } = usePlaces({
     category: activeCategory,
@@ -62,6 +61,13 @@ export default function ExplorePlacesPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Focus search input when shown
+  useEffect(() => {
+    if (showSearch && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [showSearch]);
+
   // Filter places based on search
   const filteredPlaces = places.filter(place =>
     place.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -69,9 +75,11 @@ export default function ExplorePlacesPage() {
     place.type?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const activeCategoryData = categories.find(cat => cat.id === activeCategory);
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Compact Header */}
+      {/* Enhanced Header */}
       <div 
         ref={headerRef}
         className={`sticky top-0 z-50 bg-background/95 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 border-b transition-all duration-300 ${
@@ -79,52 +87,69 @@ export default function ExplorePlacesPage() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Main Header - Compact */}
           <div className="py-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              {/* Title Section */}
+            {/* Main Header Row */}
+            <div className="flex items-center justify-between mb-4">
+              {/* Title and Category Info */}
               <div className="flex items-center gap-4">
-                <div>
-                  <h1 className="text-xl font-bold text-foreground">Explore Places</h1>
-                  <p className="text-muted-foreground text-sm hidden sm:block">
-                    Discover amazing destinations
-                  </p>
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Compass className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <h1 className="text-xl font-bold text-foreground">Explore Places</h1>
+                    <p className="text-muted-foreground text-sm">
+                      {activeCategoryData?.description || 'Discover amazing destinations worldwide'}
+                    </p>
+                  </div>
                 </div>
                 
-                {/* View Toggle - Compact */}
-                <Tabs value={viewMode} onValueChange={setViewMode} className="w-auto">
-                  <TabsList className="grid w-full grid-cols-2 h-8">
-                    <TabsTrigger value="grid" className="flex items-center gap-1 text-xs">
-                      <Grid3X3 className="h-3 w-3" />
-                      Grid
-                    </TabsTrigger>
-                    <TabsTrigger value="list" className="flex items-center gap-1 text-xs">
-                      <List className="h-3 w-3" />
-                      List
-                    </TabsTrigger>
-                  </TabsList>
-                </Tabs>
+                {/* Results Count Badge */}
+                {!loading && (
+                  <Badge variant="secondary" className="hidden sm:flex">
+                    {filteredPlaces.length} places
+                  </Badge>
+                )}
               </div>
               
-              {/* Search & Controls - Compact */}
-              <div className="flex items-center gap-2">
-                {/* Search Bar - Compact */}
-                <div className="relative w-48 sm:w-56">
-                  <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              {/* Search and Controls */}
+              <div className="flex items-center gap-3">
+                {/* Search Toggle for Mobile */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowSearch(!showSearch)}
+                  className="sm:hidden h-9 w-9 p-0 flex items-center justify-center"
+                >
+                  <Search className="h-4 w-4" />
+                </Button>
+
+                {/* Search Bar - Desktop */}
+                <div className="hidden sm:flex relative w-64">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
+                    ref={searchInputRef}
                     type="text"
-                    placeholder="Search places..."
+                    placeholder="Search places, locations..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-8 pr-3 py-1.5 h-8 text-sm bg-background border-border focus:border-primary"
+                    className="pl-9 pr-9 py-2 h-9 bg-background border-border focus:border-primary transition-colors"
                   />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
 
-                {/* Sort - Compact */}
+                {/* Sort Dropdown */}
                 <select 
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="text-xs border border-border rounded-md px-2 py-1.5 h-8 bg-background focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary min-w-28"
+                  className="hidden sm:flex text-sm border border-border rounded-lg px-3 py-2 h-9 bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary min-w-40 transition-colors"
                 >
                   {sortOptions.map(option => (
                     <option key={option.value} value={option.value}>
@@ -133,176 +158,210 @@ export default function ExplorePlacesPage() {
                   ))}
                 </select>
 
-                {/* Filter Button - Compact */}
+                {/* Filter Button */}
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="h-8 w-8 p-0 flex items-center justify-center"
+                  className="h-9 px-3 hidden sm:flex items-center gap-2"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <SlidersHorizontal className="h-4 w-4" />
+                  <span>Filters</span>
                 </Button>
               </div>
             </div>
 
-            {/* Categories Scroll - Compact */}
-            <div className="mt-3">
-              <div className="flex gap-1 overflow-x-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent pb-1">
+            {/* Mobile Search - Slides down when active */}
+            {showSearch && (
+              <div className="sm:hidden mb-4 animate-in slide-in-from-top duration-200">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="Search places, locations..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-9 pr-9 py-2 h-10 bg-background border-border"
+                  />
+                  <button
+                    onClick={() => setShowSearch(false)}
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Enhanced Categories Scroll */}
+            <div className="relative">
+              <div className="flex gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent pb-3 -mb-3">
                 {categories.map((category) => {
                   const Icon = category.icon;
                   const isActive = activeCategory === category.id;
                   
                   return (
-                    <Button
+                    <button
                       key={category.id}
-                      variant={isActive ? "default" : "outline"}
-                      size="sm"
-                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full text-xs h-7 px-3 transition-all ${
+                      className={`flex flex-col items-center gap-2 whitespace-nowrap rounded-xl p-3 min-w-20 transition-all duration-200 border-2 ${
                         isActive 
-                          ? 'shadow-sm' 
-                          : 'hover:bg-accent'
+                          ? 'bg-primary/10 border-primary shadow-sm' 
+                          : 'border-transparent hover:bg-accent/50 hover:border-accent'
                       }`}
                       onClick={() => setActiveCategory(category.id)}
                     >
-                      {Icon ? (
-                        <Icon className={`h-3 w-3 ${category.color}`} />
-                      ) : (
-                        <span className="text-sm">{category.emoji}</span>
-                      )}
-                      {category.name}
-                      {isActive && filteredPlaces.length > 0 && (
-                        <Badge variant="secondary" className="ml-1 h-4 px-1 text-xs min-w-[20px]">
-                          {filteredPlaces.length}
-                        </Badge>
-                      )}
-                    </Button>
+                      <div className={`p-2 rounded-lg ${
+                        isActive ? 'bg-primary/20' : 'bg-muted'
+                      }`}>
+                        {Icon ? (
+                          <Icon className={`h-4 w-4 ${category.color}`} />
+                        ) : (
+                          <span className="text-base">{category.emoji}</span>
+                        )}
+                      </div>
+                      <span className={`text-xs font-medium ${
+                        isActive ? 'text-primary' : 'text-muted-foreground'
+                      }`}>
+                        {category.name}
+                      </span>
+                    </button>
                   );
                 })}
               </div>
+              
+              {/* Gradient fade on scroll */}
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent pointer-events-none" />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main Content - More Space */}
+      {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Results Header - Compact */}
+        {/* Active Filters Bar */}
         {(searchQuery || activeCategory !== 'all') && (
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center gap-3 mb-6 p-4 bg-muted/30 rounded-xl border">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold text-foreground">
-                {categories.find(c => c.id === activeCategory)?.name}
-              </h2>
-              <Badge variant="secondary" className="text-xs">
-                {loading ? '...' : filteredPlaces.length} places
-              </Badge>
+              <Navigation className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">Active Filters:</span>
             </div>
             
-            {searchQuery && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>"{searchQuery}"</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setSearchQuery('')}
-                  className="h-5 px-2 text-xs"
+            {activeCategory !== 'all' && (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                {activeCategoryData?.name}
+                <button 
+                  onClick={() => setActiveCategory('all')}
+                  className="ml-1 hover:text-destructive transition-colors"
                 >
-                  Clear
-                </Button>
-              </div>
+                  <X className="h-3 w-3" />
+                </button>
+              </Badge>
             )}
+            
+            {searchQuery && (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                Search: "{searchQuery}"
+                <button 
+                  onClick={() => setSearchQuery('')}
+                  className="ml-1 hover:text-destructive transition-colors"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </Badge>
+            )}
+            
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => {
+                setActiveCategory('all');
+                setSearchQuery('');
+              }}
+              className="ml-auto text-xs h-7"
+            >
+              Clear All
+            </Button>
           </div>
         )}
 
         {/* Loading State */}
         {loading && filteredPlaces.length === 0 && (
-          <div className={`gap-4 ${
-            viewMode === 'grid' 
-              ? 'grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
-              : 'space-y-3 max-w-4xl'
-          }`}>
-            {[...Array(12)].map((_, i) => (
-              viewMode === 'grid' ? (
-                <div key={i} className="space-y-2">
-                  <Skeleton className="h-40 rounded-lg" />
-                  <Skeleton className="h-3 w-4/5" />
-                  <Skeleton className="h-3 w-2/3" />
-                  <div className="flex gap-1">
-                    <Skeleton className="h-3 w-12" />
-                    <Skeleton className="h-3 w-16" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="space-y-3 animate-pulse">
+                <Skeleton className="h-48 rounded-xl" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-4/5 rounded" />
+                  <Skeleton className="h-3 w-2/3 rounded" />
+                  <div className="flex gap-2">
+                    <Skeleton className="h-3 w-12 rounded-full" />
+                    <Skeleton className="h-3 w-16 rounded-full" />
                   </div>
                 </div>
-              ) : (
-                <div key={i} className="flex gap-3 p-3 border rounded-lg">
-                  <Skeleton className="w-28 h-20 rounded-md flex-shrink-0" />
-                  <div className="flex-1 space-y-1.5">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
-                    <Skeleton className="h-3 w-1/3" />
-                  </div>
-                </div>
-              )
+              </div>
             ))}
           </div>
         )}
 
         {/* Error State */}
         {error && (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 mx-auto mb-3 bg-destructive/10 rounded-full flex items-center justify-center">
-              <MapPin className="h-8 w-8 text-destructive" />
+          <div className="text-center py-16">
+            <div className="w-20 h-20 mx-auto mb-4 bg-destructive/10 rounded-2xl flex items-center justify-center">
+              <MapPin className="h-10 w-10 text-destructive" />
             </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">
+            <h3 className="text-xl font-semibold text-foreground mb-2">
               Failed to load places
             </h3>
-            <p className="text-muted-foreground mb-4 max-w-md mx-auto text-sm">
+            <p className="text-muted-foreground text-sm max-w-md mx-auto mb-6">
               {error.message || 'Something went wrong while loading places.'}
             </p>
-            <div className="flex gap-2 justify-center">
+            <div className="flex gap-3 justify-center">
               <Button size="sm" onClick={() => window.location.reload()}>
                 Try Again
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setActiveCategory('all')}>
+              <Button variant="outline" size="sm" onClick={() => {
+                setActiveCategory('all');
+                setSearchQuery('');
+              }}>
                 Browse All
               </Button>
             </div>
           </div>
         )}
 
-        {/* Places Grid/List */}
+        {/* Places Grid */}
         {!loading && filteredPlaces.length > 0 && (
           <>
-            <div className={`${
-              viewMode === 'grid' 
-                ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
-                : 'space-y-3 max-w-4xl'
-            }`}>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredPlaces.map((place) => (
                 <PlaceCard 
                   key={place._id} 
                   place={place} 
-                  viewMode={viewMode}
+                  viewMode="grid"
                 />
               ))}
             </div>
             
             {/* Load More */}
             {hasMore && (
-              <div className="text-center mt-8">
+              <div className="text-center mt-12">
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="lg"
                   onClick={loadMore}
                   disabled={loading}
-                  className="min-w-32 border-dashed"
+                  className="min-w-48 border-dashed hover:border-primary transition-colors"
                 >
                   {loading ? (
                     <>
-                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current mr-2" />
-                      Loading...
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
+                      Loading More Places...
                     </>
                   ) : (
-                    'Load More'
+                    <>
+                      <Compass className="h-4 w-4 mr-2" />
+                      Load More Places
+                    </>
                   )}
                 </Button>
               </div>
@@ -312,27 +371,33 @@ export default function ExplorePlacesPage() {
 
         {/* Empty State */}
         {!loading && filteredPlaces.length === 0 && (
-          <div className="text-center py-16">
-            <div className="w-20 h-20 mx-auto mb-4 bg-muted rounded-xl flex items-center justify-center">
-              <Compass className="h-10 w-10 text-muted-foreground" />
+          <div className="text-center py-20">
+            <div className="w-24 h-24 mx-auto mb-6 bg-muted/50 rounded-3xl flex items-center justify-center">
+              <Compass className="h-12 w-12 text-muted-foreground" />
             </div>
-            <h3 className="text-xl font-semibold text-foreground mb-2">
-              {searchQuery ? 'No matching places found' : 'No places found'}
+            <h3 className="text-2xl font-semibold text-foreground mb-3">
+              {searchQuery ? 'No places found' : `No ${activeCategoryData?.name?.toLowerCase()} places yet`}
             </h3>
-            <p className="text-muted-foreground text-sm max-w-md mx-auto mb-6">
+            <p className="text-muted-foreground text-base max-w-md mx-auto mb-8 leading-relaxed">
               {searchQuery 
-                ? `No results for "${searchQuery}". Try different keywords.`
-                : `No ${categories.find(c => c.id === activeCategory)?.name?.toLowerCase()} found.`
+                ? `We couldn't find any places matching "${searchQuery}". Try different keywords or browse all categories.`
+                : `There are no ${activeCategoryData?.name?.toLowerCase()} places available at the moment. Check back later or explore other categories.`
               }
             </p>
-            <div className="flex gap-2 justify-center">
+            <div className="flex gap-3 justify-center">
               {searchQuery && (
-                <Button size="sm" onClick={() => setSearchQuery('')}>
+                <Button size="lg" onClick={() => setSearchQuery('')}>
                   Clear Search
                 </Button>
               )}
-              <Button variant="outline" size="sm" onClick={() => setActiveCategory('all')}>
-                Browse All
+              <Button 
+                variant="outline" 
+                size="lg" 
+                onClick={() => setActiveCategory('all')}
+                className="flex items-center gap-2"
+              >
+                <Compass className="h-4 w-4" />
+                Explore All Places
               </Button>
             </div>
           </div>

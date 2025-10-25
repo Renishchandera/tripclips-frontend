@@ -287,14 +287,14 @@ export default function AccountInfo() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Button 
+              {/* <Button 
                 variant="outline" 
                 className="h-16 flex flex-col items-center justify-center gap-2"
                 onClick={() => navigate("/upload")}
               >
                 <Video className="h-5 w-5" />
                 <span>Upload Video</span>
-              </Button>
+              </Button> */}
               <Button 
                 variant="outline" 
                 className="h-16 flex flex-col items-center justify-center gap-2"
@@ -311,14 +311,14 @@ export default function AccountInfo() {
                 <Edit3 className="h-5 w-5" />
                 <span>Settings</span>
               </Button>
-              <Button 
+              {/* <Button 
                 variant="outline" 
                 className="h-16 flex flex-col items-center justify-center gap-2"
                 onClick={() => navigate("/my-trail")}
               >
                 <Users className="h-5 w-5" />
                 <span>My Trail</span>
-              </Button>
+              </Button> */}
             </div>
           </CardContent>
         </Card>

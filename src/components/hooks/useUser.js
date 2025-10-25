@@ -120,6 +120,19 @@ export function useUser() {
             throw err;
         }
     };
+    //Social Links
+    const updateSocialLinks = async (newLinks) => {
+         try {
+            const updatedUser = await userService.updateSocialLinks(newLinks);
+            // Update both Redux and local state
+            dispatch(updateUserData(updatedUser));
+            setLocalUser(updatedUser);
+            return updatedUser;
+        } catch (err) {
+            console.error('Error updating Links', err);
+            throw err;
+        }
+    }
 
     // ✅ COMPLETED: Video methods with proper state management
      // 🔥 FIX: Use useCallback to stabilize the video methods
@@ -243,6 +256,9 @@ export function useUser() {
         getUserUploadedVideos,
         getUserTrail,
         getMyTrail,
+
+        //Social Links
+        updateSocialLinks,
         
         // Clear methods
         clearUploadedVideos,
