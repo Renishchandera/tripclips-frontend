@@ -47,7 +47,7 @@ const footerNavItems = [
   { name: "Upgrade Account", icon: UserPlus, path: "/upgrade", premium: true },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({isVisible, isSidebarOpen}) {
   const location = useLocation();
   const [expandedSections, setExpandedSections] = useState({
     admin: location.pathname.startsWith('/admin')
@@ -118,16 +118,15 @@ export default function Sidebar() {
 
   if (isLoading) {
     return (
-      <aside className="tcdAppSidebar flex flex-col h-full">
+      <aside className={`tcdAppSidebar ${isSidebarOpen ? "tcdAppSidebarVisible" : "tcdAppSidebarHidden"} flex flex-col h-full`}>
         <div className="flex-1 flex items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
       </aside>
     );
   }
-
   return (
-    <aside className="tcdAppSidebar flex flex-col h-full">
+    <aside className={`tcdAppSidebar ${isSidebarOpen ? "tcdAppSidebarVisible" : "tcdAppSidebarHidden"} flex flex-col h-full`}>
       {/* Scrollable nav section */}
       <div className="sidebar-nav flex-1 overflow-y-auto">
         {navigationConfig.map((section, index) => (

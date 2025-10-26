@@ -82,7 +82,7 @@ export default function ExplorePlacesPage() {
       {/* Enhanced Header */}
       <div 
         ref={headerRef}
-        className={`sticky top-0 z-50 bg-background/95 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 border-b transition-all duration-300 ${
+        className={`sticky top-0 z-20 bg-background/95 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 border-b transition-all duration-300 ${
           isScrolled ? 'border-border shadow-sm' : 'border-transparent'
         }`}
       >
@@ -332,7 +332,7 @@ export default function ExplorePlacesPage() {
         {/* Places Grid */}
         {!loading && filteredPlaces.length > 0 && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {filteredPlaces.map((place) => (
                 <PlaceCard 
                   key={place._id} 

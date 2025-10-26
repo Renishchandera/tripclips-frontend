@@ -81,7 +81,7 @@ export default function ExploreContent() {
   }, [page, totalPages, loading]);
 
   return (
-    <section className="w-full h-full overflow-y-auto px-4 py-6">
+    <section className="w-full h-full overflow-y-auto py-6">
       <h1 className="text-2xl md:text-3xl font-bold mb-4 text-foreground">
         Explore Travel Stories ✈️
       </h1>

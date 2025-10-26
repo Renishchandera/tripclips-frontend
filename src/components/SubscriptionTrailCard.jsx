@@ -22,7 +22,7 @@ export default function SubscriptionTrailCard({ trail }) {
             {trail.username}
           </h3>
           <p className="text-[10px] sm:text-xs text-muted-foreground font-medium">
-            {trail.subscribersCount?.toLocaleString()}
+            {trail.subscribersCount?.toLocaleString()} subscribers
           </p>
         </div>
       </NavLink>

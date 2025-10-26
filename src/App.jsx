@@ -1,44 +1,66 @@
+// In your App.jsx
 import './App.css'
 import Topbar from './components/Topbar';
 import Sidebar from './components/SideBar';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import MainContentStyles from './css/MainContentStyles.module.css';
-import { Toaster } from 'sonner'; // Add this import
+import { Toaster } from 'sonner';
 import NavigationProgress from './components/navigation/NavigationProcess';
 import PageTransition from './components/navigation/PageTransition';
-import { useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
+
 function App() {
- 
+  const location = useLocation();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return window.matchMedia('(min-width: 1051px)').matches;
+  });
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 1051px)');
+    
+    const handleResize = (e) => {
+      setIsSidebarOpen(e.matches);
+    };
+
+    mediaQuery.addEventListener('change', handleResize);
+    
+    return () => {
+      mediaQuery.removeEventListener('change', handleResize);
+    };
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarOpen(!isSidebarOpen);
+    console.log("Sidebar status:", isSidebarOpen ? "Opened" : "Closed");
+  }, [isSidebarOpen]);
+
   return (
     <div className="tcd-app bg-background text-primary flex flex-col h-screen">
       <NavigationProgress />
-      {/* Toaster should be here at the root level */}
       <Toaster
         position="bottom-right"
         richColors
         closeButton
         duration={4000}
       />
-      {/* Top Navigation */}
-      <Topbar />
+      
+      <Topbar toggleSidebar={toggleSidebar}/>
 
       <div className="flex flex-row flex-1 overflow-hidden">
-        {/* Sidebar */}
-        <Sidebar className="bg-muted-foreground border-r border-border overflow-y-auto" />
+        <Sidebar isSidebarOpen={isSidebarOpen} className="bg-muted-foreground border-r border-border overflow-y-auto" />
 
-        {/* Main Content Area */}
-        <section
-          className={`flex-1 overflow-y-auto p-4 ${MainContentStyles["tcdAppMainContent"]}`}
+        <section 
+          className={`flex-1 overflow-y-auto p-1 lg:p-4  ${MainContentStyles["tcdAppMainContent"]}`}
         >
-          <PageTransition>
-
+          {/* Key prop ensures PageTransition only triggers on route changes */}
+          <PageTransition key={location.pathname}>
             <Outlet />
           </PageTransition>
-          
         </section>
       </div>
     </div>
-  )
+  );
 }
 
 export default App;

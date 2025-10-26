@@ -6,11 +6,12 @@ import {
   Bell,
   CirclePlus,
   Search,
-  User
+  User,
+  MenuIcon
 } from "lucide-react";
 import logo from "../assets/images/logo_blue.png";
 
-export default function Topbar() {
+export default function Topbar({toggleSidebar}) {
 
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
@@ -25,6 +26,12 @@ export default function Topbar() {
   return (
     <header className="fixed top-0 left-0 w-full h-12 z-50 flex items-center justify-between px-6 bg-background/90 backdrop-blur-md border-b border-border shadow-sm">
 
+      {/* SideBar Menu Button */}
+      <div className="tcdAppMenuButton" onClick={() => {
+        toggleSidebar();
+      }}>
+        <MenuIcon />
+      </div>
       {/* Logo */}
       <div className="flex items-center space-x-2 font-bold text-2xl text-foreground">
         <a href="/" className="flex items-center space-x-2 hover:opacity-90 transition">

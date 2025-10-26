@@ -8,10 +8,9 @@ export default function PageTransition({ children }) {
   const [transitionStage, setTransitionStage] = useState('fadeIn');
 
   useEffect(() => {
-    if (children !== displayChildren) {
-      setTransitionStage('fadeOut');
-    }
-  }, [children, displayChildren]);
+    // Only animate if the location key changes (new navigation)
+    setTransitionStage('fadeOut');
+  }, [location.key]);
 
   useEffect(() => {
     if (transitionStage === 'fadeOut') {

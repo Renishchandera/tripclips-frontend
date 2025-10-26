@@ -4,3 +4,11 @@
     margin-left: var(--tcd-app-sidebar-width);
     touch-action: pan-y;
 }
+
+@media screen and (max-width: 1050px)
+{
+  .tcdAppMainContent{
+    margin-left: 0px;
+    padding: 0;
+  }
+}

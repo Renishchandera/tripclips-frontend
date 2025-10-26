@@ -54,19 +54,51 @@
   touch-action: pan-y;
   transition: margin-left 0.3s ease-in-out;
 }
-
-/* Desktop styles */
-@media (min-width: 768px) {
-  .tcdAppMainContent {
-    margin-left: var(--tcd-app-sidebar-width);
-  }
-
-  .tcdAppSidebar {
-    transform: translateX(0) !important;
-    /* Override mobile transform */
-  }
+.tcdAppMenuButton
+{
+  display: none;
+  width: 0;
+  height: 0;
 }
 
+
+/* Desktop styles */
+/* @media (min-width: 768px) {
+  .tcdAppMainContent {
+    margin-left: var(--tcd-app-sidebar-width);
+  } */
+
+  /* .tcdAppSidebar {
+    transform: translateX(0) !important; */
+    /* Override mobile transform */
+  /* }
+} */
+
+/* Important to increase specificity otherwise dont work */
+ .tcdAppSidebar.tcdAppSidebarHidden{
+    transform: translateX(calc(-1*var(--tcd-app-sidebar-width)));
+  }
+  .tcdAppSidebar.tcdAppSidebarVisible{
+    transform: translateX(0);
+  }
+  .tcdAppSidebarBackdrop
+  {
+
+  }
+/* Small Sizes */
+@media screen and (max-width: 1050px)
+{
+  .tcdAppSidebar{
+    transform: translateX(calc(-1*var(--tcd-app-sidebar-width)));
+    transition: 0.3s all ease-in-out;
+  }
+ 
+  .tcdAppMenuButton{
+    display: initial;
+    width: initial;
+    height: initial;
+  }
+}
 /* Topbar */
 .tcdAppTopbar {
   position: fixed;
@@ -82,6 +114,7 @@
   align-items: center;
   padding: 0 1rem;
 }
+
 
 @media (min-width: 768px) {
   .tcdAppTopbar {
