@@ -31,7 +31,8 @@ export default function TrailHeader({ trailData, isCurrentUser = false }) {
     channelDescription: "Welcome to my travel channel! Join me as I explore the world and share amazing experiences.",
     website: "",
     socialLinks: {},
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    isSubscribed: false
   };
   console.log("Trail Page :  Safe Trail Datas", safeTrailData);
 

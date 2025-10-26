@@ -15,10 +15,10 @@ import {
   Download,
   Heart,
   Share2,
-  Clock
+  ChevronDown,
+  Check
 } from "lucide-react";
 import { useVideoViewTracking } from "./hooks/useVideoVIewTracking";
-
 export default function AdvancedVideoPlayer({ 
   url, 
   poster, 
@@ -51,21 +51,17 @@ export default function AdvancedVideoPlayer({
   const [activeSubtitle, setActiveSubtitle] = useState(null);
   const [showChapters, setShowChapters] = useState(false);
   const [videoQuality, setVideoQuality] = useState('auto');
-  const [theaterMode, setTheaterMode] = useState(false);
   const [previewTime, setPreviewTime] = useState(null);
   const [previewPosition, setPreviewPosition] = useState(0);
+  const [showQualityMenu, setShowQualityMenu] = useState(false);
+  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
 
   // Use the view tracking hook
   const { startTracking, stopTracking } = useVideoViewTracking(videoId);
 
-  // TODO: Thumbnail preview data (in a real app, this would come from the server)
-  const previewThumbnails = Array.from({ length: 10 }, (_, i) => ({
-    time: (duration / 10) * i,
-    url: `https://picsum.photos/160/90?random=${i}`
-  }));
-
   // Format time from seconds to HH:MM:SS or MM:SS
   const formatTime = useCallback((time) => {
+    if (isNaN(time)) return "0:00";
     const hours = Math.floor(time / 3600);
     const minutes = Math.floor((time % 3600) / 60);
     const seconds = Math.floor(time % 60);
@@ -83,7 +79,7 @@ export default function AdvancedVideoPlayer({
         videoRef.current.pause();
         stopTracking();
       } else {
-        videoRef.current.play();
+        videoRef.current.play().catch(console.error);
         startTracking();
       }
       setIsPlaying(!isPlaying);
@@ -109,8 +105,7 @@ export default function AdvancedVideoPlayer({
       if (newMutedState) {
         setVolume(0);
       } else {
-        setVolume(1);
-        videoRef.current.volume = 1;
+        setVolume(videoRef.current.volume || 0.5);
       }
     }
   }, [isMuted]);
@@ -119,7 +114,7 @@ export default function AdvancedVideoPlayer({
   const handleProgressClick = useCallback((e) => {
     if (videoRef.current && progressRef.current) {
       const rect = progressRef.current.getBoundingClientRect();
-      const percent = (e.clientX - rect.left) / rect.width;
+      const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const newTime = percent * duration;
       videoRef.current.currentTime = newTime;
       setCurrentTime(newTime);
@@ -128,9 +123,9 @@ export default function AdvancedVideoPlayer({
 
   // Handle progress hover for preview
   const handleProgressHover = useCallback((e) => {
-    if (progressRef.current) {
+    if (progressRef.current && duration > 0) {
       const rect = progressRef.current.getBoundingClientRect();
-      const percent = (e.clientX - rect.left) / rect.width;
+      const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const hoverTime = percent * duration;
       setPreviewTime(hoverTime);
       setPreviewPosition(percent * 100);
@@ -151,11 +146,6 @@ export default function AdvancedVideoPlayer({
       console.error('Fullscreen error:', err);
     }
   }, []);
-
-  // Toggle theater mode
-  const toggleTheaterMode = useCallback(() => {
-    setTheaterMode(!theaterMode);
-  }, [theaterMode]);
 
   // Toggle picture in picture
   const togglePictureInPicture = useCallback(async () => {
@@ -180,20 +170,17 @@ export default function AdvancedVideoPlayer({
   // Handle keyboard shortcuts
   useEffect(() => {
     const handleKeyPress = (e) => {
-      if (!videoRef.current || e.target.tagName === 'INPUT') return;
+      if (!videoRef.current || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
       switch (e.key.toLowerCase()) {
         case ' ':
+        case 'k':
           e.preventDefault();
           togglePlay();
           break;
         case 'f':
           e.preventDefault();
           toggleFullscreen();
-          break;
-        case 't':
-          e.preventDefault();
-          toggleTheaterMode();
           break;
         case 'i':
           e.preventDefault();
@@ -204,10 +191,12 @@ export default function AdvancedVideoPlayer({
           toggleMute();
           break;
         case 'arrowright':
+        case 'l':
           e.preventDefault();
           skipTime(5);
           break;
         case 'arrowleft':
+        case 'j':
           e.preventDefault();
           skipTime(-5);
           break;
@@ -223,6 +212,13 @@ export default function AdvancedVideoPlayer({
           e.preventDefault();
           setShowChapters(!showChapters);
           break;
+        case 'escape':
+          if (showSettings || showChapters) {
+            e.preventDefault();
+            setShowSettings(false);
+            setShowChapters(false);
+          }
+          break;
         default:
           break;
       }
@@ -230,7 +226,7 @@ export default function AdvancedVideoPlayer({
 
     document.addEventListener('keydown', handleKeyPress);
     return () => document.removeEventListener('keydown', handleKeyPress);
-  }, [togglePlay, toggleFullscreen, toggleMute, volume, toggleTheaterMode, togglePictureInPicture, skipTime, showChapters]);
+  }, [togglePlay, toggleFullscreen, toggleMute, volume, togglePictureInPicture, skipTime, showChapters, showSettings]);
 
   // Handle video events
   useEffect(() => {
@@ -323,18 +319,56 @@ export default function AdvancedVideoPlayer({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
+  // Close menus when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (showSettings && !e.target.closest('.settings-menu')) {
+        setShowSettings(false);
+      }
+      if (showQualityMenu && !e.target.closest('.quality-menu')) {
+        setShowQualityMenu(false);
+      }
+      if (showSpeedMenu && !e.target.closest('.speed-menu')) {
+        setShowSpeedMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showSettings, showQualityMenu, showSpeedMenu]);
+
   // Find current chapter
   const currentChapter = chapters.find((chapter, index) => {
     const nextChapter = chapters[index + 1];
     return currentTime >= chapter.startTime && (!nextChapter || currentTime < nextChapter.startTime);
   });
 
+  // Quality options
+  const qualityOptions = [
+    { value: 'auto', label: 'Auto' },
+    { value: '1080p', label: '1080p' },
+    { value: '720p', label: '720p' },
+    { value: '480p', label: '480p' },
+    { value: '360p', label: '360p' }
+  ];
+
+  // Speed options
+  const speedOptions = [
+    { value: 0.25, label: '0.25x' },
+    { value: 0.5, label: '0.5x' },
+    { value: 0.75, label: '0.75x' },
+    { value: 1, label: 'Normal' },
+    { value: 1.25, label: '1.25x' },
+    { value: 1.5, label: '1.5x' },
+    { value: 2, label: '2x' }
+  ];
+
   return (
     <div
       ref={containerRef}
       className={`relative w-full bg-black group rounded-lg overflow-hidden shadow-2xl mx-auto transition-all duration-300 ${
-        theaterMode ? 'fixed inset-0 z-50 rounded-none' : 'max-w-6xl aspect-video'
-      } ${isFullscreen ? 'rounded-none' : ''}`}
+        isFullscreen ? 'fixed inset-0 z-50 rounded-none' : 'max-w-full aspect-video'
+      }`}
       onMouseMove={resetControlsTimeout}
       onMouseLeave={() => {
         if (isPlaying) setShowControls(false);
@@ -345,8 +379,9 @@ export default function AdvancedVideoPlayer({
         ref={videoRef}
         src={url}
         poster={poster}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain bg-black"
         onClick={togglePlay}
+        playsInline
         {...props}
       />
 
@@ -354,7 +389,7 @@ export default function AdvancedVideoPlayer({
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-80">
           <div className="flex flex-col items-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mb-4"></div>
+            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-sky-500 mb-4"></div>
             <span className="text-white text-lg">Loading...</span>
           </div>
         </div>
@@ -363,48 +398,56 @@ export default function AdvancedVideoPlayer({
       {/* Top Gradient & Info */}
       <div className={`absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/70 opacity-0 transition-all duration-500 ${showControls ? 'opacity-100' : ''}`}>
         
-        {/* Top Bar */}
-        <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start">
-          {/* Title and Chapter */}
-          <div className="flex-1">
-            {title && (
-              <h2 className="text-white text-2xl font-bold mb-2 drop-shadow-lg">{title}</h2>
-            )}
-            {currentChapter && (
-              <div className="text-blue-300 text-lg font-medium drop-shadow-lg">
-                {currentChapter.title}
-              </div>
-            )}
-          </div>
+        {/* Top Bar - Only show in fullscreen */}
+        {isFullscreen && (
+          <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start">
+            {/* Title and Chapter */}
+            <div className="flex-1 max-w-2xl">
+              {title && (
+                <h2 className="text-white text-2xl font-bold mb-2 drop-shadow-lg line-clamp-2">{title}</h2>
+              )}
+              {currentChapter && (
+                <div className="text-sky-300 text-lg font-medium drop-shadow-lg">
+                  {currentChapter.title}
+                </div>
+              )}
+            </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center space-x-4 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button className="text-white hover:text-red-400 transition-colors" title="Like">
-              <Heart size={24} />
-            </button>
-            <button className="text-white hover:text-blue-400 transition-colors" title="Share">
-              <Share2 size={24} />
-            </button>
-            <button className="text-white hover:text-green-400 transition-colors" title="Download">
-              <Download size={24} />
-            </button>
-            <button 
-              className={`text-white hover:text-purple-400 transition-colors ${theaterMode ? 'text-purple-400' : ''}`}
-              onClick={toggleTheaterMode}
-              title="Theater Mode"
-            >
-              <Clock size={24} />
-            </button>
+            {/* Action Buttons - Only in fullscreen */}
+            <div className="flex items-center space-x-4 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button 
+                className="text-white hover:text-sky-400 transition-colors p-2 rounded-full hover:bg-white/10"
+                title="Like"
+                aria-label="Like video"
+              >
+                <Heart size={24} />
+              </button>
+              <button 
+                className="text-white hover:text-sky-400 transition-colors p-2 rounded-full hover:bg-white/10"
+                title="Share"
+                aria-label="Share video"
+              >
+                <Share2 size={24} />
+              </button>
+              <button 
+                className="text-white hover:text-sky-400 transition-colors p-2 rounded-full hover:bg-white/10"
+                title="Download"
+                aria-label="Download video"
+              >
+                <Download size={24} />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Center Play Button */}
         {!isPlaying && (
           <button
-            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black/60 rounded-full p-6 hover:bg-black/80 transition-all hover:scale-110"
+            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black/60 rounded-full p-4 md:p-6 hover:bg-black/80 transition-all hover:scale-110 focus:outline-none focus:ring-2 focus:ring-sky-400"
             onClick={togglePlay}
+            aria-label="Play video"
           >
-            <Play size={60} className="text-white ml-1" />
+            <Play size={48} className="text-white ml-1 md:ml-2" />
           </button>
         )}
 
@@ -412,18 +455,20 @@ export default function AdvancedVideoPlayer({
         {showControls && (
           <>
             <button
-              className="absolute left-8 top-1/2 transform -translate-y-1/2 bg-black/60 rounded-full p-4 opacity-0 group-hover:opacity-100 transition-all hover:bg-black/80 hover:scale-110"
+              className="absolute left-4 md:left-8 top-1/2 transform -translate-y-1/2 bg-black/60 rounded-full p-3 md:p-4 opacity-0 group-hover:opacity-100 transition-all hover:bg-black/80 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-sky-400"
               onClick={() => skipTime(-10)}
               title="Rewind 10s"
+              aria-label="Rewind 10 seconds"
             >
-              <SkipBack size={32} className="text-white" />
+              <SkipBack size={24} className="text-white md:w-8 md:h-8" />
             </button>
             <button
-              className="absolute right-8 top-1/2 transform -translate-y-1/2 bg-black/60 rounded-full p-4 opacity-0 group-hover:opacity-100 transition-all hover:bg-black/80 hover:scale-110"
+              className="absolute right-4 md:right-8 top-1/2 transform -translate-y-1/2 bg-black/60 rounded-full p-3 md:p-4 opacity-0 group-hover:opacity-100 transition-all hover:bg-black/80 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-sky-400"
               onClick={() => skipTime(10)}
               title="Forward 10s"
+              aria-label="Forward 10 seconds"
             >
-              <SkipForward size={32} className="text-white" />
+              <SkipForward size={24} className="text-white md:w-8 md:h-8" />
             </button>
           </>
         )}
@@ -435,265 +480,365 @@ export default function AdvancedVideoPlayer({
       }`}>
         
         {/* Progress Bar with Preview */}
-        <div className="px-4 pb-2">
+        <div className="px-3 md:px-4 pb-2">
           <div
             ref={progressRef}
-            className="relative h-3 bg-gray-700/80 rounded-full cursor-pointer group/progress"
+            className="relative h-2 md:h-3 bg-gray-600/80 rounded-full cursor-pointer group/progress"
             onClick={handleProgressClick}
             onMouseMove={handleProgressHover}
             onMouseLeave={() => setPreviewTime(null)}
+            role="slider"
+            aria-label="Video progress"
+            aria-valuenow={currentTime}
+            aria-valuemin={0}
+            aria-valuemax={duration}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') skipTime(5);
+              if (e.key === 'ArrowLeft') skipTime(-5);
+            }}
           >
             {/* Buffered Progress */}
             <div
-              className="absolute top-0 left-0 h-full bg-gray-500/50 rounded-full transition-all"
-              style={{ width: `${(buffered / duration) * 100}%` }}
+              className="absolute top-0 left-0 h-full bg-gray-400/50 rounded-full transition-all"
+              style={{ width: `${duration ? (buffered / duration) * 100 : 0}%` }}
             />
             
             {/* Played Progress */}
             <div
-              className="absolute top-0 left-0 h-full bg-red-600 rounded-full transition-all"
-              style={{ width: `${(currentTime / duration) * 100}%` }}
+              className="absolute top-0 left-0 h-full bg-sky-500 rounded-full transition-all"
+              style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
             />
             
             {/* Progress Handle */}
             <div
-              className="absolute top-1/2 transform -translate-y-1/2 w-4 h-4 bg-red-600 rounded-full shadow-lg opacity-0 group-hover/progress:opacity-100 transition-opacity"
-              style={{ left: `calc(${(currentTime / duration) * 100}% - 8px)` }}
+              className="absolute top-1/2 transform -translate-y-1/2 w-3 h-3 md:w-4 md:h-4 bg-sky-500 rounded-full shadow-lg opacity-0 group-hover/progress:opacity-100 transition-opacity"
+              style={{ left: `calc(${duration ? (currentTime / duration) * 100 : 0}% - 6px)` }}
             />
 
             {/* Time Preview */}
-            {previewTime !== null && (
+            {previewTime !== null && duration > 0 && (
               <div 
-                className="absolute bottom-full mb-2 transform -translate-x-1/2 bg-black/90 rounded-lg p-2 min-w-20 text-center"
+                className="absolute bottom-full mb-2 transform -translate-x-1/2 bg-black/90 rounded-lg p-2 min-w-20 text-center pointer-events-none"
                 style={{ left: `${previewPosition}%` }}
               >
                 <div className="text-white text-sm font-medium mb-1">
                   {formatTime(previewTime)}
                 </div>
-                <img 
-                  src={previewThumbnails.find(thumb => 
-                    Math.abs(thumb.time - previewTime) < duration / 20
-                  )?.url || previewThumbnails[0].url} 
-                  alt="Preview"
-                  className="w-20 h-11 object-cover rounded"
-                />
+                <div className="w-20 h-11 bg-gray-700 rounded flex items-center justify-center text-white text-xs">
+                  Thumbnail
+                </div>
               </div>
             )}
           </div>
         </div>
 
         {/* Control Buttons Bar */}
-        <div className="bg-gradient-to-t from-black/90 to-transparent px-4 pb-4">
-          {/* Time Display */}
-          <div className="flex justify-between items-center text-white text-sm mb-3 px-2">
-            <span>{formatTime(currentTime)}</span>
-            <span>{formatTime(duration)}</span>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            {/* Play/Pause */}
-            <button
-              className="text-white hover:text-red-400 transition-colors p-2 rounded-full hover:bg-white/10"
-              onClick={togglePlay}
-            >
-              {isPlaying ? <Pause size={24} /> : <Play size={24} />}
-            </button>
-
-            {/* Volume Control */}
-            <div 
-              className="relative group/volume"
-              onMouseEnter={() => setShowVolumeSlider(true)}
-              onMouseLeave={() => setShowVolumeSlider(false)}
-            >
+        <div className="bg-gradient-to-t from-black/90 to-transparent px-3 md:px-4 pb-3 md:pb-4">
+          <div className="flex items-center justify-between space-x-2 md:space-x-4">
+            {/* Left Controls */}
+            <div className="flex items-center space-x-2 md:space-x-4 flex-1">
+              {/* Play/Pause */}
               <button
-                className="text-white hover:text-red-400 transition-colors p-2 rounded-full hover:bg-white/10"
-                onClick={toggleMute}
+                className="text-white hover:text-sky-400 transition-colors p-1 md:p-2 rounded-full hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                onClick={togglePlay}
+                aria-label={isPlaying ? "Pause" : "Play"}
               >
-                {isMuted || volume === 0 ? <VolumeX size={24} /> : 
-                 volume < 0.5 ? <Volume2 size={24} /> : <Volume2 size={24} />}
+                {isPlaying ? <Pause size={20} className="md:w-6 md:h-6" /> : <Play size={20} className="md:w-6 md:h-6" />}
               </button>
-              
-              {/* Volume Slider */}
-              <div className={`absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 bg-black/90 rounded-lg p-4 transition-all duration-300 ${
-                showVolumeSlider ? 'opacity-100 visible' : 'opacity-0 invisible'
-              }`}>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={volume}
-                  onChange={handleVolumeChange}
-                  className="w-24 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
-                />
+
+              {/* Volume Control */}
+              <div 
+                className="relative group/volume"
+                onMouseEnter={() => setShowVolumeSlider(true)}
+                onMouseLeave={() => setShowVolumeSlider(false)}
+              >
+                <button
+                  className="text-white hover:text-sky-400 transition-colors p-1 md:p-2 rounded-full hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  onClick={toggleMute}
+                  aria-label={isMuted ? "Unmute" : "Mute"}
+                >
+                  {isMuted || volume === 0 ? <VolumeX size={20} className="md:w-6 md:h-6" /> : 
+                   volume < 0.5 ? <Volume2 size={20} className="md:w-6 md:h-6" /> : <Volume2 size={20} className="md:w-6 md:h-6" />}
+                </button>
+                
+                {/* Volume Slider */}
+                <div className={`absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 bg-black/90 rounded-lg p-3 transition-all duration-300 ${
+                  showVolumeSlider ? 'opacity-100 visible' : 'opacity-0 invisible'
+                }`}>
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={volume}
+                    onChange={handleVolumeChange}
+                    className="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+                    aria-label="Volume"
+                  />
+                </div>
+              </div>
+
+              {/* Time Display */}
+              <div className="text-white text-xs md:text-sm font-mono min-w-20 md:min-w-24 text-center">
+                {formatTime(currentTime)} / {formatTime(duration)}
               </div>
             </div>
 
-            {/* Time Display */}
-            <div className="text-white text-sm font-mono">
-              {formatTime(currentTime)} / {formatTime(duration)}
-            </div>
-
-            {/* Spacer */}
-            <div className="flex-1" />
-
-            {/* Playback Rate */}
-            <div className="relative">
-              <button
-                className="text-white hover:text-red-400 transition-colors text-sm font-medium px-3 py-1 rounded hover:bg-white/10"
-                onClick={() => setShowSettings(!showSettings)}
-              >
-                {playbackRate}x
-              </button>
-            </div>
-
-            {/* Subtitles */}
-            {subtitles.length > 0 && (
-              <button
-                className="text-white hover:text-red-400 transition-colors p-2 rounded-full hover:bg-white/10"
-                title="Subtitles"
-              >
-                <Captions size={20} />
-              </button>
-            )}
-
-            {/* Picture in Picture */}
-            <button
-              className="text-white hover:text-red-400 transition-colors p-2 rounded-full hover:bg-white/10"
-              onClick={togglePictureInPicture}
-              title="Picture in Picture"
-            >
-              <PictureInPicture size={20} />
-            </button>
-
-            {/* Reset */}
-            <button
-              className="text-white hover:text-red-400 transition-colors p-2 rounded-full hover:bg-white/10"
-              onClick={() => {
-                if (videoRef.current) {
-                  videoRef.current.currentTime = 0;
-                  videoRef.current.play();
-                  setIsPlaying(true);
-                  startTracking();
-                }
-              }}
-              title="Restart"
-            >
-              <RotateCcw size={20} />
-            </button>
-
-            {/* Settings Menu */}
-            <div className="relative">
-              <button
-                className="text-white hover:text-red-400 transition-colors p-2 rounded-full hover:bg-white/10"
-                onClick={() => setShowSettings(!showSettings)}
-              >
-                <Settings size={20} />
-              </button>
-
-              {showSettings && (
-                <div className="absolute bottom-full right-0 mb-2 bg-gray-900 rounded-lg p-4 w-64 shadow-2xl">
-                  <div className="text-white font-medium mb-3">Settings</div>
-                  
-                  <div className="space-y-4">
-                    {/* Playback Speed */}
-                    <div>
-                      <div className="text-gray-300 text-sm mb-2">Playback Speed</div>
-                      <div className="grid grid-cols-3 gap-2">
-                        {[0.5, 0.75, 1, 1.25, 1.5, 2].map(rate => (
-                          <button
-                            key={rate}
-                            className={`py-2 px-3 rounded text-sm transition-colors ${
-                              playbackRate === rate 
-                                ? 'bg-red-600 text-white' 
-                                : 'bg-gray-700 text-white hover:bg-gray-600'
-                            }`}
-                            onClick={() => {
-                              videoRef.current.playbackRate = rate;
-                              setPlaybackRate(rate);
-                            }}
-                          >
-                            {rate}x
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Quality */}
-                    <div>
-                      <div className="text-gray-300 text-sm mb-2">Quality</div>
-                      <select 
-                        className="w-full bg-gray-800 text-white rounded px-3 py-2 text-sm"
-                        value={videoQuality}
-                        onChange={(e) => setVideoQuality(e.target.value)}
-                      >
-                        <option value="auto">Auto</option>
-                        <option value="1080p">1080p</option>
-                        <option value="720p">720p</option>
-                        <option value="480p">480p</option>
-                      </select>
-                    </div>
-
-                    {/* Subtitles */}
-                    {subtitles.length > 0 && (
-                      <div>
-                        <div className="text-gray-300 text-sm mb-2">Subtitles</div>
-                        <select 
-                          className="w-full bg-gray-800 text-white rounded px-3 py-2 text-sm"
-                          value={activeSubtitle || ''}
-                          onChange={(e) => setActiveSubtitle(e.target.value)}
+            {/* Right Controls */}
+            <div className="flex items-center space-x-1 md:space-x-2">
+              {/* Playback Speed */}
+              <div className="relative speed-menu">
+                <button
+                  className="text-white hover:text-sky-400 transition-colors text-xs md:text-sm font-medium px-2 md:px-3 py-1 rounded hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  onClick={() => {
+                    setShowSpeedMenu(!showSpeedMenu);
+                    setShowQualityMenu(false);
+                    setShowSettings(false);
+                  }}
+                  aria-label="Playback speed"
+                >
+                  {playbackRate}x
+                </button>
+                
+                {showSpeedMenu && (
+                  <div className="absolute bottom-full right-0 mb-2 bg-gray-900 rounded-lg p-2 w-32 shadow-2xl z-10">
+                    <div className="text-gray-300 text-xs font-medium mb-2 px-2">Playback Speed</div>
+                    <div className="space-y-1 max-h-48 overflow-y-auto">
+                      {speedOptions.map(option => (
+                        <button
+                          key={option.value}
+                          className={`w-full text-left py-2 px-3 rounded text-sm transition-colors flex items-center justify-between ${
+                            playbackRate === option.value 
+                              ? 'bg-sky-600 text-white' 
+                              : 'text-white hover:bg-gray-700'
+                          }`}
+                          onClick={() => {
+                            videoRef.current.playbackRate = option.value;
+                            setPlaybackRate(option.value);
+                            setShowSpeedMenu(false);
+                          }}
                         >
-                          <option value="">Off</option>
-                          {subtitles.map((sub, index) => (
-                            <option key={index} value={sub.lang}>
-                              {sub.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
+                          <span>{option.label}</span>
+                          {playbackRate === option.value && <Check size={16} />}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
+              </div>
+
+              {/* Quality Selector */}
+              <div className="relative quality-menu">
+                <button
+                  className="text-white hover:text-sky-400 transition-colors text-xs md:text-sm font-medium px-2 md:px-3 py-1 rounded hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  onClick={() => {
+                    setShowQualityMenu(!showQualityMenu);
+                    setShowSpeedMenu(false);
+                    setShowSettings(false);
+                  }}
+                  aria-label="Video quality"
+                >
+                  {qualityOptions.find(q => q.value === videoQuality)?.label || 'Auto'}
+                </button>
+                
+                {showQualityMenu && (
+                  <div className="absolute bottom-full right-0 mb-2 bg-gray-900 rounded-lg p-2 w-32 shadow-2xl z-10">
+                    <div className="text-gray-300 text-xs font-medium mb-2 px-2">Quality</div>
+                    <div className="space-y-1">
+                      {qualityOptions.map(option => (
+                        <button
+                          key={option.value}
+                          className={`w-full text-left py-2 px-3 rounded text-sm transition-colors flex items-center justify-between ${
+                            videoQuality === option.value 
+                              ? 'bg-sky-600 text-white' 
+                              : 'text-white hover:bg-gray-700'
+                          }`}
+                          onClick={() => {
+                            setVideoQuality(option.value);
+                            setShowQualityMenu(false);
+                          }}
+                        >
+                          <span>{option.label}</span>
+                          {videoQuality === option.value && <Check size={16} />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Subtitles */}
+              {subtitles.length > 0 && (
+                <button
+                  className="text-white hover:text-sky-400 transition-colors p-1 md:p-2 rounded-full hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  title="Subtitles"
+                  aria-label="Subtitles"
+                >
+                  <Captions size={18} className="md:w-5 md:h-5" />
+                </button>
               )}
-            </div>
 
-            {/* Chapters */}
-            {chapters.length > 0 && (
+              {/* Picture in Picture */}
               <button
-                className={`text-white hover:text-red-400 transition-colors p-2 rounded-full hover:bg-white/10 ${
-                  showChapters ? 'text-red-400' : ''
-                }`}
-                onClick={() => setShowChapters(!showChapters)}
-                title="Chapters"
+                className="text-white hover:text-sky-400 transition-colors p-1 md:p-2 rounded-full hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                onClick={togglePictureInPicture}
+                title="Picture in Picture"
+                aria-label="Picture in Picture"
               >
-                <div className="w-5 h-5 flex items-center justify-center text-xs font-bold">
-                  {chapters.length}
-                </div>
+                <PictureInPicture size={18} className="md:w-5 md:h-5" />
               </button>
-            )}
 
-            {/* Fullscreen */}
-            <button
-              className="text-white hover:text-red-400 transition-colors p-2 rounded-full hover:bg-white/10"
-              onClick={toggleFullscreen}
-            >
-              {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
-            </button>
+              {/* Settings Menu */}
+              <div className="relative settings-menu">
+                <button
+                  className="text-white hover:text-sky-400 transition-colors p-1 md:p-2 rounded-full hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  onClick={() => {
+                    setShowSettings(!showSettings);
+                    setShowQualityMenu(false);
+                    setShowSpeedMenu(false);
+                  }}
+                  aria-label="Settings"
+                >
+                  <Settings size={18} className="md:w-5 md:h-5" />
+                </button>
+
+                {showSettings && (
+                  <div className="absolute bottom-full right-0 mb-2 bg-gray-900 rounded-lg p-4 w-64 shadow-2xl z-20">
+                    <div className="text-white font-medium mb-3 text-sm md:text-base">Settings</div>
+                    
+                    <div className="space-y-4">
+                      {/* Playback Speed in Settings */}
+                      <div>
+                        <div className="text-gray-300 text-xs md:text-sm mb-2">Playback Speed</div>
+                        <div className="grid grid-cols-3 gap-1 md:gap-2">
+                          {[0.5, 1, 1.5, 2].map(rate => (
+                            <button
+                              key={rate}
+                              className={`py-2 px-2 md:px-3 rounded text-xs md:text-sm transition-colors ${
+                                playbackRate === rate 
+                                  ? 'bg-sky-600 text-white' 
+                                  : 'bg-gray-700 text-white hover:bg-gray-600'
+                              }`}
+                              onClick={() => {
+                                videoRef.current.playbackRate = rate;
+                                setPlaybackRate(rate);
+                              }}
+                            >
+                              {rate}x
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Quality in Settings */}
+                      <div>
+                        <div className="text-gray-300 text-xs md:text-sm mb-2">Quality</div>
+                        <div className="space-y-1">
+                          {qualityOptions.map(option => (
+                            <button
+                              key={option.value}
+                              className={`w-full text-left py-2 px-3 rounded text-xs md:text-sm transition-colors flex items-center justify-between ${
+                                videoQuality === option.value 
+                                  ? 'bg-sky-600 text-white' 
+                                  : 'text-white hover:bg-gray-700'
+                              }`}
+                              onClick={() => setVideoQuality(option.value)}
+                            >
+                              <span>{option.label}</span>
+                              {videoQuality === option.value && <Check size={16} />}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Subtitles in Settings */}
+                      {subtitles.length > 0 && (
+                        <div>
+                          <div className="text-gray-300 text-xs md:text-sm mb-2">Subtitles</div>
+                          <div className="space-y-1">
+                            <button
+                              className={`w-full text-left py-2 px-3 rounded text-xs md:text-sm transition-colors flex items-center justify-between ${
+                                !activeSubtitle 
+                                  ? 'bg-sky-600 text-white' 
+                                  : 'text-white hover:bg-gray-700'
+                              }`}
+                              onClick={() => setActiveSubtitle(null)}
+                            >
+                              <span>Off</span>
+                              {!activeSubtitle && <Check size={16} />}
+                            </button>
+                            {subtitles.map((sub, index) => (
+                              <button
+                                key={index}
+                                className={`w-full text-left py-2 px-3 rounded text-xs md:text-sm transition-colors flex items-center justify-between ${
+                                  activeSubtitle === sub.lang 
+                                    ? 'bg-sky-600 text-white' 
+                                    : 'text-white hover:bg-gray-700'
+                                }`}
+                                onClick={() => setActiveSubtitle(sub.lang)}
+                              >
+                                <span>{sub.label}</span>
+                                {activeSubtitle === sub.lang && <Check size={16} />}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Chapters */}
+              {chapters.length > 0 && (
+                <button
+                  className={`text-white hover:text-sky-400 transition-colors p-1 md:p-2 rounded-full hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400 ${
+                    showChapters ? 'text-sky-400' : ''
+                  }`}
+                  onClick={() => setShowChapters(!showChapters)}
+                  title="Chapters"
+                  aria-label="Chapters"
+                >
+                  <div className="w-4 h-4 md:w-5 md:h-5 flex items-center justify-center text-xs font-bold">
+                    {chapters.length}
+                  </div>
+                </button>
+              )}
+
+              {/* Fullscreen */}
+              <button
+                className="text-white hover:text-sky-400 transition-colors p-1 md:p-2 rounded-full hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                onClick={toggleFullscreen}
+                aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              >
+                {isFullscreen ? <Minimize size={18} className="md:w-5 md:h-5" /> : <Maximize size={18} className="md:w-5 md:h-5" />}
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Chapters Panel */}
       {showChapters && chapters.length > 0 && (
-        <div className="absolute right-4 top-20 bottom-20 w-80 bg-black/95 rounded-lg p-4 overflow-y-auto">
-          <h3 className="text-white text-lg font-bold mb-4">Chapters</h3>
-          <div className="space-y-2">
+        <div className="absolute right-2 md:right-4 top-16 md:top-20 bottom-16 md:bottom-20 w-72 md:w-80 bg-black/95 rounded-lg p-3 md:p-4 overflow-y-auto">
+          <div className="flex items-center justify-between mb-3 md:mb-4">
+            <h3 className="text-white text-base md:text-lg font-bold">Chapters</h3>
+            <button 
+              onClick={() => setShowChapters(false)}
+              className="text-gray-400 hover:text-white"
+              aria-label="Close chapters"
+            >
+              <ChevronDown size={20} />
+            </button>
+          </div>
+          <div className="space-y-1 md:space-y-2">
             {chapters.map((chapter, index) => (
               <button
                 key={index}
-                className={`w-full text-left p-3 rounded-lg transition-colors ${
+                className={`w-full text-left p-2 md:p-3 rounded-lg transition-colors ${
                   currentChapter?.title === chapter.title 
-                    ? 'bg-red-600 text-white' 
+                    ? 'bg-sky-600 text-white' 
                     : 'bg-gray-800 text-white hover:bg-gray-700'
                 }`}
                 onClick={() => {
@@ -701,8 +846,8 @@ export default function AdvancedVideoPlayer({
                   setShowChapters(false);
                 }}
               >
-                <div className="font-medium">{chapter.title}</div>
-                <div className="text-sm text-gray-300">{formatTime(chapter.startTime)}</div>
+                <div className="font-medium text-sm md:text-base">{chapter.title}</div>
+                <div className="text-xs md:text-sm text-gray-300">{formatTime(chapter.startTime)}</div>
               </button>
             ))}
           </div>
@@ -710,11 +855,10 @@ export default function AdvancedVideoPlayer({
       )}
 
       {/* Keyboard Shortcuts Hint */}
-      {showControls && (
-        <div className="absolute top-4 right-4 bg-black/80 text-white text-xs p-3 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity space-y-1">
+      {showControls && isFullscreen && (
+        <div className="absolute top-4 right-4 bg-black/80 text-white text-xs p-3 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity space-y-1 hidden md:block">
           <div><kbd className="bg-gray-700 px-1 rounded">Space</kbd> Play/Pause</div>
           <div><kbd className="bg-gray-700 px-1 rounded">F</kbd> Fullscreen</div>
-          <div><kbd className="bg-gray-700 px-1 rounded">T</kbd> Theater Mode</div>
           <div><kbd className="bg-gray-700 px-1 rounded">M</kbd> Mute</div>
           <div><kbd className="bg-gray-700 px-1 rounded">←→</kbd> Seek 5s</div>
           <div><kbd className="bg-gray-700 px-1 rounded">C</kbd> Chapters</div>
@@ -723,7 +867,7 @@ export default function AdvancedVideoPlayer({
 
       {/* Custom Subtitles */}
       {activeSubtitle && (
-        <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-6 py-3 rounded-lg text-lg text-center max-w-2xl">
+        <div className="absolute bottom-24 md:bottom-32 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-4 md:px-6 py-2 md:py-3 rounded-lg text-base md:text-lg text-center max-w-xs md:max-w-2xl">
           {subtitles.find(sub => sub.lang === activeSubtitle)?.text}
         </div>
       )}
