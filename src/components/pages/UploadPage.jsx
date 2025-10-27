@@ -11,41 +11,7 @@ import { Upload, MessageCircle, Hash, AtSign, ExternalLink, Clock, MapPin, Searc
 import api from "../utils/axiosInstance";
 import { Checkbox } from "../ui/checkbox";
 import { Badge } from "../ui/badge";
-
-// Expanded categories with emojis
-const categories = [
-  { id: "beaches", name: "Beaches", emoji: "🏖️" },
-  { id: "mountains", name: "Mountains", emoji: "⛰️" },
-  { id: "cities", name: "Cities", emoji: "🏙️" },
-  { id: "cultural", name: "Cultural", emoji: "🎭" },
-  { id: "adventure", name: "Adventure", emoji: "🧗" },
-  { id: "wildlife", name: "Wildlife", emoji: "🐘" },
-  { id: "food", name: "Food", emoji: "🍜" },
-  { id: "historical", name: "Historical", emoji: "🏛️" },
-  { id: "religious", name: "Religious", emoji: "🛕" },
-  { id: "festivals", name: "Festivals", emoji: "🎪" },
-  { id: "roadtrips", name: "Road Trips", emoji: "🚗" },
-  { id: "hiking", name: "Hiking", emoji: "🥾" },
-  { id: "scubadiving", name: "Scuba Diving", emoji: "🤿" },
-  { id: "skiing", name: "Skiing", emoji: "⛷️" },
-  { id: "camping", name: "Camping", emoji: "🏕️" },
-  { id: "luxury", name: "Luxury", emoji: "💎" },
-  { id: "budget", name: "Budget", emoji: "💰" },
-  { id: "family", name: "Family", emoji: "👨‍👩‍👧‍👦" },
-  { id: "solo", name: "Solo", emoji: "🎒" },
-  { id: "couples", name: "Couples", emoji: "💑" },
-  { id: "architecture", name: "Architecture", emoji: "🏛️" },
-  { id: "streetart", name: "Street Art", emoji: "🎨" },
-  { id: "markets", name: "Markets", emoji: "🛍️" },
-  { id: "museums", name: "Museums", emoji: "🖼️" },
-  { id: "parks", name: "Parks", emoji: "🌳" },
-  { id: "islands", name: "Islands", emoji: "🏝️" },
-  { id: "deserts", name: "Deserts", emoji: "🏜️" },
-  { id: "forests", name: "Forests", emoji: "🌲" },
-  { id: "lakes", name: "Lakes", emoji: "🏞️" },
-  { id: "waterfalls", name: "Waterfalls", emoji: "🌊" }
-];
-
+import { CATEGORIES_ARRAY as categories} from "@/constants/videoCategories";
 // Sample popular locations (will be replaced with API call)
 const sampleLocations = [
   "Paris, France",

@@ -17,7 +17,7 @@ import LikeButton from "./LikeButton";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import SaveButton from "./SaveButton";
-
+import {getCategoryIcon} from "../utils/categoryUtils";
 dayjs.extend(relativeTime);
 
 const videoInfo =
@@ -137,10 +137,10 @@ export default function VideoInfo({ video, ...props }) {
       icon: '🐦'
     },
     {
-      name: 'Share to Facebook',
+      name: 'Share to Instagram',
       action: () => {
         const url = encodeURIComponent(window.location.href);
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+        window.open(`https://www.instagram.com/`, '_blank');
         setShowShareOptions(false);
       },
       icon: '📘'
@@ -184,17 +184,21 @@ export default function VideoInfo({ video, ...props }) {
           <span>{dayjs(video?.createdAt).fromNow()}</span>
         </div>
 
-        <div className="ml-2">
-          {
-            video?.categories?.map((category) => {
-              return (
-                <span className="inline-flex items-center text-xs px-2 py-1 mr-1 rounded-full bg-muted text-muted-foreground">
-                  {category}
-                </span>
-              );
-            })
-          }
-        </div>
+       <div className="ml-2 flex flex-wrap gap-1.5">
+  {
+    video?.categories?.map((category, index) => {
+      return (
+        <span 
+          key={index}
+          className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 font-medium"
+        >
+          <span className="text-[10px]">{getCategoryIcon(category)}</span>
+          {category}
+        </span>
+      );
+    })
+  }
+</div>
       </div>
 
       <hr className="border-border" />
@@ -238,7 +242,7 @@ export default function VideoInfo({ video, ...props }) {
           )}
         </div>
 
-       {/* // Full version with dropdown */}
+        {/* // Full version with dropdown */}
         <SaveButton
           entityType="Video"
           entityId={video._id}
