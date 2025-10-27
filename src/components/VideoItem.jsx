@@ -63,7 +63,7 @@ export default function VideoItem({ video }) {
 
             {/* Video Duration */}
             {video?.duration && (
-              <div className="absolute bottom-2 right-2 bg-black/90 text-white text-xs px-1.5 py-1 rounded-md font-medium">
+              <div className="absolute bottom-2 right-2 bg-black/30 text-white text-xs px-1.5 py-1 rounded-md font-medium">
                 {formatDuration(video.duration)}
               </div>
             )}
@@ -113,19 +113,11 @@ export default function VideoItem({ video }) {
               <DotIcon size={10} className="flex-shrink-0" />
               <span className="whitespace-nowrap">{dayjs(video?.createdAt).fromNow()}</span>
             </div>
-
-            {/* Location - shows on larger screens or when there's space */}
-            {video?.location && (
-              <div className="flex items-center gap-1.5 mt-0.5 sm:hidden lg:flex">
-                <MapPin size={12} className="flex-shrink-0" />
-                <span className="text-xs line-clamp-1">{video.location}</span>
-              </div>
-            )}
           </div>
 
           {/* Location for mobile - separate line */}
           {video?.location && (
-            <div className="flex items-center gap-1.5 sm:flex lg:hidden">
+            <div className="flex items-center gap-1.5 text-muted-foreground">
               <MapPin size={12} className="flex-shrink-0" />
               <span className="text-xs text-muted-foreground line-clamp-1">{video.location}</span>
             </div>
