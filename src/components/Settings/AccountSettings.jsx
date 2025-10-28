@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import { SOCIAL_PLATFORMS_SETTINGS } from '@/constants/socialPlatforms';
-
+const MAX_DESCRIPTION_LENGTH = 800;
 export default function AccountSettings() {
   const {
     user,
@@ -54,9 +54,8 @@ export default function AccountSettings() {
     twitter: "",
     instagram: "",
     facebook: "",
-    github: "",
-    linkedin: "",
-    twitch: ""
+    twitch: "",
+
   });
 
   const [customLinks, setCustomLinks] = useState([]);
@@ -79,6 +78,8 @@ export default function AccountSettings() {
     social: false,
     account: false
   });
+
+  const [descriptionCharCount, setDescriptionCharCount] = useState(0);
 
   // Initialize form when user data loads
   useEffect(() => {
@@ -116,9 +117,18 @@ export default function AccountSettings() {
     }));
   };
 
+  // Update the description change handler
   const handleInputChange = (field, value) => {
+    if (field === 'channelDescription' && value.length > MAX_DESCRIPTION_LENGTH) {
+      return; // Don't update if exceeds limit
+    }
     setFormData(prev => ({ ...prev, [field]: value }));
     setChangesMade(true);
+
+    // Update character count for description
+    if (field === 'channelDescription') {
+      setDescriptionCharCount(value.length);
+    }
   };
 
   const handleSocialLinkChange = (platform, value) => {
@@ -181,7 +191,11 @@ export default function AccountSettings() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!changesMade) return;
-
+    // Client-side validation
+    if (formData.channelDescription.length > MAX_DESCRIPTION_LENGTH) {
+      toast.error(`Channel description cannot exceed ${MAX_DESCRIPTION_LENGTH} characters`);
+      return;
+    }
     setLoading(true);
     try {
       const uploadPromises = [];
@@ -298,7 +312,7 @@ export default function AccountSettings() {
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Profile Images Section */}
         <Card className="border border-muted/50">
-          <CardHeader 
+          <CardHeader
             className="pb-3 cursor-pointer hover:bg-muted/20 transition-colors rounded-t-lg"
             onClick={() => toggleSection('images')}
           >
@@ -417,7 +431,7 @@ export default function AccountSettings() {
 
         {/* Channel Information Section */}
         <Card className="border border-muted/50">
-          <CardHeader 
+          <CardHeader
             className="pb-3 cursor-pointer hover:bg-muted/20 transition-colors rounded-t-lg"
             onClick={() => toggleSection('channel')}
           >
@@ -480,17 +494,33 @@ export default function AccountSettings() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="channelDescription" className="text-sm font-medium">
-                  Channel Description
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="channelDescription" className="text-sm font-medium">
+                    Channel Description
+                  </Label>
+                  <span className={`text-xs ${descriptionCharCount > MAX_DESCRIPTION_LENGTH
+                    ? 'text-red-500'
+                    : 'text-muted-foreground'
+                    }`}>
+                    {descriptionCharCount}/{MAX_DESCRIPTION_LENGTH}
+                  </span>
+                </div>
                 <Textarea
                   id="channelDescription"
                   value={formData.channelDescription}
                   onChange={(e) => handleInputChange('channelDescription', e.target.value)}
                   placeholder="Tell viewers about your channel..."
                   rows={3}
-                  className="resize-none text-sm"
+                  className={`resize-none text-sm ${descriptionCharCount > MAX_DESCRIPTION_LENGTH
+                    ? 'border-red-300 focus:border-red-500 focus:ring-red-200'
+                    : ''
+                    }`}
                 />
+                {descriptionCharCount > MAX_DESCRIPTION_LENGTH && (
+                  <p className="text-xs text-red-500">
+                    Channel description cannot exceed {MAX_DESCRIPTION_LENGTH} characters
+                  </p>
+                )}
               </div>
             </CardContent>
           )}
@@ -498,7 +528,7 @@ export default function AccountSettings() {
 
         {/* Social Links Section */}
         <Card className="border border-muted/50">
-          <CardHeader 
+          <CardHeader
             className="pb-3 cursor-pointer hover:bg-muted/20 transition-colors rounded-t-lg"
             onClick={() => toggleSection('social')}
           >
@@ -555,7 +585,7 @@ export default function AccountSettings() {
                     Add Link
                   </Button>
                 </div>
-                
+
                 {customLinks.map((link, index) => (
                   <div key={index} className="flex gap-2 items-start">
                     <div className="flex-1 grid grid-cols-2 gap-2">
@@ -584,7 +614,7 @@ export default function AccountSettings() {
                     </Button>
                   </div>
                 ))}
-                
+
                 {customLinks.length === 0 && (
                   <p className="text-xs text-muted-foreground text-center py-2">
                     No custom links added yet
@@ -597,7 +627,7 @@ export default function AccountSettings() {
 
         {/* Account Information Section */}
         <Card className="border border-muted/50 bg-muted/5">
-          <CardHeader 
+          <CardHeader
             className="pb-3 cursor-pointer hover:bg-muted/10 transition-colors rounded-t-lg"
             onClick={() => toggleSection('account')}
           >

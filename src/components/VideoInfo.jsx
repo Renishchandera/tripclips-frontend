@@ -6,6 +6,9 @@ import {
   Share2 as ShareIcon,
   Plus,
   Heart,
+  Edit2Icon,
+  BarChart2Icon,
+  BarChart
 } from "lucide-react";
 import { NavLink } from "react-router";
 import { Button } from "./ui/button";
@@ -18,6 +21,8 @@ import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import SaveButton from "./SaveButton";
 import {getCategoryIcon} from "../utils/categoryUtils";
+import { useAppSelector } from "./hooks/redux";
+
 dayjs.extend(relativeTime);
 
 const videoInfo =
@@ -39,7 +44,7 @@ export default function VideoInfo({ video, ...props }) {
   const [showShareOptions, setShowShareOptions] = useState(false);
   const shareContainerRef = useRef(null);
   const timeoutRef = useRef(null);
-
+  const {user} = useAppSelector((state) => state.auth);
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -268,7 +273,33 @@ export default function VideoInfo({ video, ...props }) {
           </div>
         </NavLink>
 
-        <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser} isCurrentUser={false} />
+        { user?._id != video?.uploadedBy?._id ?
+            <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser} isCurrentUser={false} />
+          : 
+            
+    <div className="flex items-center gap-2">
+      <Button 
+        variant="outline" 
+        size="sm"
+        className="flex items-center gap-2 border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900/30"
+        onClick={() => window.location.href = `/studio/videos/${video._id}/analytics`}
+      >
+       
+        Analytics
+         <BarChart/>
+      </Button>
+      <Button 
+        variant="outline" 
+        size="sm"
+        className="flex items-center gap-2 border-green-200 text-green-700 hover:bg-green-50 dark:border-green-800 dark:text-green-300 dark:hover:bg-green-900/30"
+        onClick={() => window.location.href = `/studio/videos/${video._id}/edit`}
+      >
+        
+        Edit
+        <Edit2Icon/>
+      </Button>
+    </div>
+          }
       </div>
 
       <VideoDescription description={video?.description} />

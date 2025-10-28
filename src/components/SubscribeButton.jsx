@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { subscriptionService } from "./services/subscriptionService";
 import { toast } from "sonner";
 import { Check, UserPlus, Sparkles } from "lucide-react";
-
 export default function SubscribeButton({ channelId, initialSubscribed, isCurrentUser = false }) {
   const [subscribed, setSubscribed] = useState(initialSubscribed);
   const [loading, setLoading] = useState(false);
@@ -65,9 +64,7 @@ export default function SubscribeButton({ channelId, initialSubscribed, isCurren
   }, [channelId, subscribed, loading, isCurrentUser]);
 
   // Don't show subscribe button for own channel
-  if (isCurrentUser) {
-    return null;
-  }
+  //this is handled by parent component
 
   return (
     <div className="relative">

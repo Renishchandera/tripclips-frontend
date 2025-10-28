@@ -81,7 +81,7 @@ export const SOCIAL_PLATFORMS_SETTINGS = {
   twitter: SOCIAL_PLATFORMS.twitter,
   instagram: SOCIAL_PLATFORMS.instagram,
   facebook: SOCIAL_PLATFORMS.facebook,
-  github: SOCIAL_PLATFORMS.github,
-  linkedin: SOCIAL_PLATFORMS.linkedin,
+  // github: SOCIAL_PLATFORMS.github,
+  // linkedin: SOCIAL_PLATFORMS.linkedin,
   twitch: SOCIAL_PLATFORMS.twitch,
 };
