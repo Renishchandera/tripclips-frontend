@@ -37,6 +37,7 @@ const adminNavigationConfig = [
       { navigationName: "Analytics", iconName: "TrendingUp", path: "/admin/analytics" },
       { navigationName: "Content Moderation", iconName: "Flag", path: "/admin/moderation" },
       { navigationName: "System Settings", iconName: "Settings", path: "/admin/settings" },
+      { navigationName: "Create Place", iconName: "Location", path: "/places/create"}
     ]
   }
 ];

@@ -67,6 +67,7 @@
 // src/services/placeService.js
 // src/services/placeService.js
 // src/services/placeService.js
+import axios from 'axios';
 import axiosInstance from '../utils/axiosInstance';
 
 export const placeService = {
@@ -123,5 +124,15 @@ export const placeService = {
     });
     return response.data;
   },
+
+  async createPlace(place){
+    if(place)
+    {
+      const response = await axiosInstance.post(`/places/`, 
+        place
+      ) 
+      return response.data;
+    }
+  }
 
 };

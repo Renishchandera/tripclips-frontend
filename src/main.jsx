@@ -38,6 +38,7 @@ import AdminAnalytics from './components/admin/AdminAnalytics';
 import AdminSettings from './components/admin/AdminSettings';
 import AdminModeration from './components/admin/AdminModeration';
 import ComingSoonLanding from './components/pages/ComingSoonLanding';
+import CreatePlacePage from './components/pages/CreatePlacePage';
 
 const router = createBrowserRouter([
   {
@@ -87,7 +88,8 @@ const router = createBrowserRouter([
         children: [
           // {index: true, Component: ExlorePlacesPage},
           { index: true, Component: ExplorePlacesPage },
-          { path: ":placeId", Component: PlacePage }
+          { path: ":placeId", Component: PlacePage },
+          { path: "create", Component: CreatePlacePage}
         ],
         errorElement: <ErrorPage />
 
