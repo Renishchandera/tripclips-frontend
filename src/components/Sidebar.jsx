@@ -132,7 +132,7 @@ export default function Sidebar({isVisible, isSidebarOpen, toggleSidebar}) {
       {/* Backdrop - Only show when sidebar is open */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-40 sm:hidden"
+          className={`fixed inset-0 bg-black/50 z-40 lg:hidden`}
           onClick={toggleSidebar}
         />
       )}

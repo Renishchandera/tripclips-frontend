@@ -14,7 +14,7 @@ export function usePlaces(filters = {}) {
     setPage(1);
     setHasMore(true);
     loadPlaces(1, true);
-  }, [filters.category, filters.sortBy]);
+  }, [filters.category, filters.search]);
 
   const loadPlaces = async (pageNum = 1, reset = false) => {
     try {
@@ -24,11 +24,16 @@ export function usePlaces(filters = {}) {
       const params = {
         page: pageNum,
         limit: 12,
-        sortBy: filters.sortBy || 'popularityScore',
+        sortBy: 'popularityScore', // Default sort
         sortOrder: 'desc'
       };
 
-      // Add category-specific filters
+      // Add search query if provided
+      if (filters.search) {
+        params.search = filters.search;
+      }
+
+      // Add category-specific filters - send to backend
       if (filters.category && filters.category !== 'all') {
         switch (filters.category) {
           case 'popular':
@@ -36,24 +41,30 @@ export function usePlaces(filters = {}) {
             break;
           case 'topRated':
             params.sortBy = 'averageRating';
-            params.minRating = 4;
             break;
           case 'nature':
-            params.type = ['park', 'beach', 'hiking_trail', 'natural'];
+            params.type = 'natural';
             break;
           case 'cultural':
-            params.type = ['museum', 'temple', 'church', 'cultural', 'historical'];
+            params.type = 'cultural';
             break;
           case 'food':
-            params.type = ['restaurant', 'cafe', 'bar'];
+            params.type = 'restaurant';
             break;
           case 'adventure':
-            params.type = ['adventure', 'hiking_trail', 'sports'];
+            params.type = 'adventure';
             break;
           case 'attraction':
-            params.type = ['attraction', 'landmark', 'viewpoint'];
+            params.type = 'attraction';
+            break;
+          case 'beach':
+            params.type = 'beach';
+            break;
+          case 'mountain':
+            params.type = 'hiking_trail';
             break;
           default:
+            params.type = filters.category;
             break;
         }
       }
@@ -66,7 +77,7 @@ export function usePlaces(filters = {}) {
         setPlaces(prev => [...prev, ...(response.places || [])]);
       }
 
-      setHasMore(response.hasMore || false);
+      setHasMore(response.hasNext || response.hasMore || false);
       setPage(pageNum);
     } catch (err) {
       setError(err.message);

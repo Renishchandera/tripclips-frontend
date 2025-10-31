@@ -298,7 +298,7 @@ export default function AccountSettings() {
   }
 
   return (
-    <section className="space-y-6 max-w-4xl mx-auto px-4">
+    <section className="space-y-6 max-w-4xl mx-auto sm:px-4">
       {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">

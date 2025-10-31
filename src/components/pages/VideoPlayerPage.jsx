@@ -19,14 +19,14 @@ export default function VideoPlayerPage() {
   return (
     <main className="w-full h-full overflow-y-auto px-4 py-6">
       {/* Top Heading */}
-      <header className="mb-6">
+      {/* <header className="mb-1">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
           Watch & Explore
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
           Travel vlogs, bite-sized clips and trails curated for explorers.
         </p>
-      </header>
+      </header> */}
 
       {/* Video Player - Now with videoId prop for view tracking */}
       <div className="w-full rounded-xl overflow-hidden shadow-lg bg-black mb-6">

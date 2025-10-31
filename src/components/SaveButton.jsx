@@ -176,7 +176,7 @@ export default function SaveButton({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button 
-          variant={isSaved ? "default" : variant} 
+          variant={variant} 
           size={size}
           className={`flex items-center gap-2 ${className} ${
             isSaved ? 'bg-primary hover:bg-primary/90' : ''

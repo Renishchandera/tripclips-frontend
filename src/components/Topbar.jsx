@@ -57,9 +57,9 @@ export default function Topbar({toggleSidebar, isSidebarOpen}) {
 
       {/* Search */}
      {/* Search */}
-<div className="flex-1 max-w-xl mx-6 sm:flex items-center justify-center">
+<div className="flex-1 max-w-xl mx-6 md:flex items-center justify-center">
   {/* Mobile: Search Icon Button */}
-  <div className="sm:hidden">
+  <div className="md:hidden">
     <button
       onClick={() => setIsSearchOpen(!isSearchOpen)}
       className="p-2 text-muted-foreground hover:text-primary transition-colors"
@@ -71,7 +71,7 @@ export default function Topbar({toggleSidebar, isSidebarOpen}) {
   {/* Desktop: Always Visible Search Bar */}
   <form
     onSubmit={handleSearch}
-    className="hidden sm:block relative w-full max-w-md"
+    className="hidden md:block relative w-full max-w-md"
   >
     <Input
       type="text"
