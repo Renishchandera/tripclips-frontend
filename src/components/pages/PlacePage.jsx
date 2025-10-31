@@ -94,6 +94,7 @@ export default function PlacePage() {
               description={place.description}
               history={place.history}
               facts={place.facts}
+              significance={place.significance}
             />
           </section>
         )}

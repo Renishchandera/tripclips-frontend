@@ -1,22 +1,30 @@
 // src/components/places/ExperienceHighlights.jsx
-import { Star, History, Lightbulb } from 'lucide-react';
+import { InfoIcon, Star, History, Lightbulb,  } from 'lucide-react';
 
-export default function ExperienceHighlights({ description, history, facts }) {
+export default function ExperienceHighlights({ significance, description, history, facts }) {
   const sections = [];
 
   if (description) {
     sections.push({
-      icon: Star,
+      icon: InfoIcon,
       title: 'About This Place',
       content: description,
       color: 'text-blue-600'
     });
   }
-
+   if(significance)
+  {
+     sections.push({
+      icon: Star,
+      title: 'Significance',
+      content: significance,
+      color: 'text-purple-600'
+    });
+  }
   if (history) {
     sections.push({
       icon: History,
-      title: 'History & Significance',
+      title: 'History',
       content: history,
       color: 'text-amber-600'
     });

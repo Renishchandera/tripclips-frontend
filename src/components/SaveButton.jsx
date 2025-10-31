@@ -179,7 +179,7 @@ export default function SaveButton({
           variant={variant} 
           size={size}
           className={`flex items-center gap-2 ${className} ${
-            isSaved ? 'bg-primary hover:bg-primary/90' : ''
+            isSaved ? 'bg-secondary hover:bg-primary/90 hover:text-secondary' : ''
           }`}
           disabled={saveLoading}
         >
