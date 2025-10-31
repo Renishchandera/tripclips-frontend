@@ -50,12 +50,12 @@ export default function SubscriptionsPage() {
   }
 
   return (
-    <main className="w-full h-full overflow-y-auto px-4 py-6">
+    <main className="w-full h-full overflow-y-auto px-1 sm:px-4 py-6">
       {/* Header */}
-      <header className="mb-6">
+      <header className="mb-1">
         <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+          {/* <div>
+            <h1 className="text-xl md:text-3xl font-bold text-foreground">
               Subscriptions
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
@@ -64,7 +64,7 @@ export default function SubscriptionsPage() {
                 : "You're not following any trails yet"
               }
             </p>
-          </div>
+          </div> */}
           
           <Button
             variant="outline"
@@ -95,9 +95,9 @@ export default function SubscriptionsPage() {
 
       {/* Subscribed Trails - Only show if user has subscriptions */}
       {subscribedTrails.length > 0 && (
-        <section className="mb-8">
-          <h2 className="text-lg font-semibold mb-4 text-foreground">
-            Your Trails ({subscribedTrails.length})
+        <section className="mb-2">
+          <h2 className="text-lg font-semibold mb-2 text-foreground">
+            Your Subscriptions ({subscribedTrails.length})
           </h2>
           <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
             {subscribedTrails.map((trail) => (
@@ -112,9 +112,10 @@ export default function SubscriptionsPage() {
           </div>
         </section>
       )}
-
+      <h3 className="text-foreground mb-2 text-sm sm:text-lg font-semibold">Videos</h3>
       {/* Categories filter */}
-      <div className="flex gap-2 mb-6 overflow-x-auto pb-2 no-scrollbar">
+      <div className="flex gap-2 mb-2 overflow-x-auto pb-2 no-scrollbar">
+        
         {categories.map((cat) => (
           <Button
             key={cat}

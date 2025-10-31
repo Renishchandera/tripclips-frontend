@@ -3,7 +3,7 @@ import NavButton from "./NavButton";
 
 export default function Navbar({ navButtons, navbarName, vertical = true }) {
   return (
-    <section className="w-full my-2 px-3 py-2 bg-background border rounded-md border-border shadow-sm">
+    <section className="w-full my-2 px-1 sm:px-3 py-2 bg-background border rounded-md border-border shadow-sm">
       {navbarName && (
         <h3 className="text-sm font-semibold text-muted-foreground mb-2 tracking-wide">
           {navbarName}

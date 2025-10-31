@@ -45,10 +45,10 @@ function App() {
         duration={4000}
       />
       
-      <Topbar toggleSidebar={toggleSidebar}/>
+      <Topbar toggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen}/>
 
       <div className="flex flex-row flex-1 overflow-hidden">
-        <Sidebar isSidebarOpen={isSidebarOpen} className="bg-muted-foreground border-r border-border overflow-y-auto" />
+        <Sidebar toggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen} className="bg-muted-foreground border-r border-border overflow-y-auto" />
 
         <section 
           className={`flex-1 overflow-y-auto p-1 lg:p-4  ${MainContentStyles["tcdAppMainContent"]}`}

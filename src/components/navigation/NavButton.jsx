@@ -33,7 +33,7 @@ export default function NavButton({ navigationName, path, iconName }) {
   return (
     <Link
       to={path}
-      className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive
+      className={`flex items-center gap-2 px-1 sm:px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive
           ? 'bg-secondary text-secondary-foreground shadow-sm'
           : 'text-foreground hover:bg-muted'
         }`}

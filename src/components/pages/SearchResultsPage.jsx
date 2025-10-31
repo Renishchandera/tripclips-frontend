@@ -81,7 +81,7 @@ export default function SearchResultsPage() {
 
   if (!query.trim()) {
     return (
-      <section className="w-full h-full overflow-y-auto px-4 py-6">
+      <section className="w-full h-full overflow-y-auto px-1 sm:px-4 py-6">
         <div className="flex flex-col items-center justify-center h-64 text-center">
           <h2 className="text-2xl font-bold mb-4 text-foreground">
             Search for Travel Videos
@@ -95,7 +95,7 @@ export default function SearchResultsPage() {
   }
 
   return (
-    <section className="w-full h-full overflow-y-auto px-4 py-6">
+    <section className="w-full h-full overflow-y-auto sm:px-4 py-6">
       {/* Search Header */}
       <div className="mb-6">
         <h1 className="text-2xl md:text-3xl font-bold mb-2 text-foreground">
@@ -109,7 +109,7 @@ export default function SearchResultsPage() {
       </div>
 
       {/* Categories Filter */}
-      <div className="flex gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
+      {/* <div className="flex gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
         {categories.map((cat) => (
           <Button
             key={cat}
@@ -123,7 +123,7 @@ export default function SearchResultsPage() {
             {cat}
           </Button>
         ))}
-      </div>
+      </div> */}
 
       {/* Results Grid */}
       {hasSearched && videos.length === 0 && !loading ? (

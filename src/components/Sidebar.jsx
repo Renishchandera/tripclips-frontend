@@ -48,7 +48,7 @@ const footerNavItems = [
   { name: "Upgrade Account", icon: UserPlus, path: "/upgrade", premium: true },
 ];
 
-export default function Sidebar({isVisible, isSidebarOpen}) {
+export default function Sidebar({isVisible, isSidebarOpen, toggleSidebar}) {
   const location = useLocation();
   const [expandedSections, setExpandedSections] = useState({
     admin: location.pathname.startsWith('/admin')
@@ -126,46 +126,57 @@ export default function Sidebar({isVisible, isSidebarOpen}) {
       </aside>
     );
   }
+  
   return (
-    <aside className={`tcdAppSidebar ${isSidebarOpen ? "tcdAppSidebarVisible" : "tcdAppSidebarHidden"} flex flex-col h-full`}>
-      {/* Scrollable nav section */}
-      <div className="sidebar-nav flex-1 overflow-y-auto">
-        {navigationConfig.map((section, index) => (
-          <Navbar
-            key={section.sectionName}
-            navbarName={section.sectionName}
-            navButtons={section.navButtons}
-            vertical
-          />
-        ))}
-        
-        {/* Admin Section - Only show if user is admin */}
-        {isAdmin && <AdminNavSection />}
-      </div>
+    <>   
+      {/* Backdrop - Only show when sidebar is open */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 sm:hidden"
+          onClick={toggleSidebar}
+        />
+      )}
+      
+      <aside className={`tcdAppSidebar ${isSidebarOpen ? "tcdAppSidebarVisible" : "tcdAppSidebarHidden"} flex flex-col h-full z-50`}>
+        {/* Scrollable nav section */}
+        <div className="sidebar-nav flex-1 overflow-y-auto">
+          {navigationConfig.map((section, index) => (
+            <Navbar
+              key={section.sectionName}
+              navbarName={section.sectionName}
+              navButtons={section.navButtons}
+              vertical
+            />
+          ))}
+          
+          {/* Admin Section - Only show if user is admin */}
+          {isAdmin && <AdminNavSection />}
+        </div>
 
-      {/* Fixed footer */}
-      <div className="sidebar-footer border-t border-border pt-3 mt-auto mb-12">
-        {footerNavItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location.pathname === item.path;
+        {/* Fixed footer */}
+        <div className="sidebar-footer border-t border-border pt-3 mt-auto mb-12">
+          {footerNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
 
-          return (
-            <Link
-              key={item.name}
-              to={item.path}
-              className={`flex items-center gap-2 text-sm font-medium px-2 py-2 rounded-md transition-colors mb-1 last:mb-0 ${
-                isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-foreground hover:bg-muted-foreground/30'
-              } ${item.premium ? 'text-amber-600 hover:bg-amber-50' : ''}`}
-            >
-              <Icon size={18} />
-              {item.name}
-              {item.premium && <Crown size={14} className="ml-auto" />}
-            </Link>
-          );
-        })}
-      </div>
-    </aside>
+            return (
+              <Link
+                key={item.name}
+                to={item.path}
+                className={`flex items-center gap-2 text-sm font-medium px-1 px-2 py-2 rounded-md transition-colors mb-1 last:mb-0 ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-foreground hover:bg-muted-foreground/30'
+                } ${item.premium ? 'text-amber-600 hover:bg-amber-50' : ''}`}
+              >
+                <Icon size={18} />
+                {item.name}
+                {item.premium && <Crown size={14} className="ml-auto" />}
+              </Link>
+            );
+          })}
+        </div>
+      </aside>
+    </>
   );
 }

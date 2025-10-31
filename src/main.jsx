@@ -89,7 +89,7 @@ const router = createBrowserRouter([
           // {index: true, Component: ExlorePlacesPage},
           { index: true, Component: ExplorePlacesPage },
           { path: ":placeId", Component: PlacePage },
-          { path: "create", Component: CreatePlacePage}
+          { path: "create", element: <AdminRoute><CreatePlacePage/></AdminRoute>}
         ],
         errorElement: <ErrorPage />
 
