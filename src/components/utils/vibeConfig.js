@@ -60,16 +60,15 @@ const vibeConfig = {
     icon: '✨'
   },
   instaFamous: { 
-    label: 'Instagram', 
-    emoji: '📸',
-    color: 'from-rose-400 to-red-400',
-    color2: 'blue',
-    bgColor: 'bg-rose-50',
-    borderColor: 'border-rose-200',
-    textColor: 'text-rose-700',
-    description: 'Picture-perfect spots for amazing photos',
-    icon: '🌟'
-  },
+  label: 'Photogenic', 
+  emoji: '📸',
+  color: 'from-rose-400 to-red-400',
+  bgColor: 'bg-rose-50',
+  borderColor: 'border-rose-200',
+  textColor: 'text-rose-700',
+  description: 'Picture-perfect spots for amazing photos',
+  icon: '🌟'
+},
   authentic: { 
     label: 'Authentic', 
     emoji: '🔮',
