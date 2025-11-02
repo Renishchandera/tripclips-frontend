@@ -85,7 +85,19 @@ export const placeService = {
     const response = await axiosInstance.get(`/places?${queryParams}`);
     return response.data;
   },
-
+   // Search places for autocomplete
+  async searchPlacesAutocomplete(query, limit = 10) {
+    try {
+      const response = await axiosInstance.get('/places/search/autocomplete', {
+        params: { query, limit }
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error searching places for autocomplete:', error);
+      throw error;
+    }
+  },
+  
   async getPlaceById(id) {
     const response = await axiosInstance.get(`/places/${id}`);
     return response.data;

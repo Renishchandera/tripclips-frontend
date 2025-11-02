@@ -178,7 +178,10 @@ export default function VideoInfo({ video, ...props }) {
           <MapPin size={14} />
           <span>{video.location}</span>
         </div>
-
+        <Dot size={10} className="opacity-60" />\
+        <span>{video?.places?.map((place)=>{
+          return <span>{place?.name}</span>
+        })}</span>
         <Dot size={10} className="opacity-60" />
 
         <div className="flex items-center gap-2">

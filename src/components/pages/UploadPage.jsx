@@ -1,5 +1,5 @@
-// src/components/pages/UploadPage.jsx
-import { useState, useRef } from "react";
+// src/components/pages/UploadPage.jsx - FIXED LOCATION PREVIEW & ADDED LINK/MENTION FEATURES
+import { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,31 +7,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Upload, MessageCircle, Hash, AtSign, ExternalLink, Clock, MapPin, Search, Plus } from "lucide-react";
+import { 
+  Upload, MessageCircle, Hash, Clock, MapPin, Search, Plus, Loader2, X, 
+  ExternalLink, AtSign 
+} from "lucide-react";
 import api from "../utils/axiosInstance";
-import { Checkbox } from "../ui/checkbox";
 import { Badge } from "../ui/badge";
 import { CATEGORIES_ARRAY as categories} from "@/constants/videoCategories";
-// Sample popular locations (will be replaced with API call)
-const sampleLocations = [
-  "Paris, France",
-  "Tokyo, Japan",
-  "Bali, Indonesia",
-  "New York, USA",
-  "London, UK",
-  "Sydney, Australia",
-  "Dubai, UAE",
-  "Rome, Italy",
-  "Bangkok, Thailand",
-  "Barcelona, Spain",
-  "Singapore",
-  "Istanbul, Turkey",
-  "Seoul, South Korea",
-  "Amsterdam, Netherlands",
-  "Vancouver, Canada"
-];
+import { usePlaceSearch } from "../hooks/usePlaceSearch";
 
-// Enhanced description tips focused on hashtags
+// Enhanced description tips focused on hashtags, mentions, and links
 const DESCRIPTION_TIPS = [
   "Use #hashtags for discovery (e.g., #travel, #adventure, #wanderlust)",
   "Mention @usernames to tag other creators or channels",
@@ -49,16 +34,40 @@ export default function UploadPage() {
     title: "",
     description: "",
     categories: [],
-    location: "",
+    places: [], // Array of { _id, name, displayName, address, type }
     duration: 0,
   });
   const [status, setStatus] = useState(null);
   const [showDescriptionTips, setShowDescriptionTips] = useState(false);
   const [locationSearch, setLocationSearch] = useState("");
   const [showLocationSuggestions, setShowLocationSuggestions] = useState(false);
-  const [locationMode, setLocationMode] = useState("custom"); // "custom" or "search"
 
   const videoInputRef = useRef(null);
+  const locationSearchRef = useRef(null);
+
+  // Use the place search hook
+  const { searchResults, loading: searchLoading, error: searchError, searchPlaces, clearResults } = usePlaceSearch();
+
+  // Handle location search input changes
+  useEffect(() => {
+    if (locationSearch) {
+      searchPlaces(locationSearch);
+    } else {
+      clearResults();
+    }
+  }, [locationSearch]);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (locationSearchRef.current && !locationSearchRef.current.contains(event.target)) {
+        setShowLocationSuggestions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Function to extract video duration
   const getVideoDuration = (file) => {
@@ -73,7 +82,7 @@ export default function UploadPage() {
       
       video.onerror = function() {
         window.URL.revokeObjectURL(video.src);
-        resolve(0); // Fallback if we can't get duration
+        resolve(0);
       };
       
       video.src = URL.createObjectURL(file);
@@ -84,7 +93,38 @@ export default function UploadPage() {
   const extractHashtags = (text) => {
     if (!text) return [];
     const hashtags = text.match(/#[\w]+/g) || [];
-    return [...new Set(hashtags)]; // Remove duplicates
+    return [...new Set(hashtags)];
+  };
+
+  // Extract mentions from description for preview
+  const extractMentions = (text) => {
+    if (!text) return [];
+    const mentions = text.match(/@[\w]+/g) || [];
+    return [...new Set(mentions)];
+  };
+
+  // Extract links from description for preview
+  const extractLinks = (text) => {
+    if (!text) return [];
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const links = text.match(urlRegex) || [];
+    return [...new Set(links)];
+  };
+
+  // Format location for display
+  const formatLocationDisplay = (place) => {
+    if (!place.address) return place.name;
+    
+    const { city, state, country } = place.address;
+    const locationParts = [];
+    
+    if (city) locationParts.push(city);
+    if (state && state !== city) locationParts.push(state);
+    if (country) locationParts.push(country);
+    
+    return locationParts.length > 0 
+      ? `${place.name} (${locationParts.join(', ')})`
+      : place.name;
   };
 
   // Handle file changes
@@ -93,7 +133,6 @@ export default function UploadPage() {
     if (file) {
       setVideoFile(file);
       
-      // Extract duration from the video file
       try {
         const duration = await getVideoDuration(file);
         setFormData(prev => ({ ...prev, duration }));
@@ -110,7 +149,6 @@ export default function UploadPage() {
     if (file?.type.startsWith("video/")) {
       setVideoFile(file);
       
-      // Extract duration from the video file
       try {
         const duration = await getVideoDuration(file);
         setFormData(prev => ({ ...prev, duration }));
@@ -147,19 +185,40 @@ export default function UploadPage() {
   };
 
   // Location handlers
-  const handleLocationSelect = (location) => {
-    setFormData({ ...formData, location });
+  const handleAddPlace = (place) => {
+    // Check if place already exists
+    if (formData.places.some(p => p._id === place._id)) {
+      return;
+    }
+    
+    // Add place to the list
+    setFormData(prev => ({
+      ...prev,
+      places: [...prev.places, place]
+    }));
+    
     setLocationSearch("");
     setShowLocationSuggestions(false);
+    clearResults();
   };
 
-  const handleCustomLocationChange = (value) => {
-    setFormData({ ...formData, location: value });
+  const handleRemovePlace = (placeId) => {
+    setFormData(prev => ({
+      ...prev,
+      places: prev.places.filter(p => p._id !== placeId)
+    }));
   };
 
-  const filteredLocations = sampleLocations.filter(location =>
-    location.toLowerCase().includes(locationSearch.toLowerCase())
-  );
+  // Generate location string for backward compatibility
+  const generateLocationString = () => {
+    if (formData.places.length === 0) return "";
+    
+    const placeNames = formData.places.map(place => 
+      place.address?.city || place.address?.country || place.name
+    );
+    
+    return [...new Set(placeNames)].join(', ');
+  };
 
   const uploadVideo = async () => {
     if (!videoFile || !formData.title) return;
@@ -190,12 +249,13 @@ export default function UploadPage() {
         }
       );
 
-      // 3. Save metadata (with duration)
+      // 3. Save metadata with multiple places
       await api.post("/videos", {
         title: formData.title,
         description: formData.description,
         categories: formData.categories,
-        location: formData.location,
+        places: formData.places.map(place => place._id), // Send array of place IDs
+        location: generateLocationString(), // For backward compatibility
         videoUrl: cloudRes.data.secure_url,
         publicId: cloudRes.data.public_id,
         duration: formData.duration,
@@ -213,13 +273,16 @@ export default function UploadPage() {
         title: "", 
         description: "", 
         categories: [], 
-        location: "",
+        places: [],
         duration: 0 
       });
+      clearResults();
     }
   };
 
   const currentHashtags = extractHashtags(formData.description);
+  const currentMentions = extractMentions(formData.description);
+  const currentLinks = extractLinks(formData.description);
 
   return (
     <main className="w-full max-w-4xl mx-auto py-10 px-4">
@@ -299,7 +362,7 @@ export default function UploadPage() {
               </div>
 
               <Textarea
-                placeholder="Tell viewers about your video. Use #hashtags for discovery and @mentions to tag creators..."
+                placeholder="Tell viewers about your video. Use #hashtags for discovery, @mentions to tag creators, and include links to related content..."
                 rows={6}
                 value={formData.description}
                 onChange={(e) => {
@@ -329,24 +392,74 @@ export default function UploadPage() {
                 </p>
               )}
 
-              {/* Hashtags Preview */}
-              {currentHashtags.length > 0 && (
-                <div className="border rounded-lg p-3 bg-muted/30">
-                  <p className="text-xs font-medium mb-2 flex items-center gap-2">
-                    <Hash size={14} />
-                    Hashtags in description ({currentHashtags.length}):
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {currentHashtags.map((hashtag, index) => (
-                      <span
-                        key={index}
-                        className="inline-flex items-center gap-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-2 py-1 rounded-md text-xs"
-                      >
-                        <Hash size={10} />
-                        {hashtag.slice(1)}
-                      </span>
-                    ))}
-                  </div>
+              {/* Content Preview Section */}
+              {(currentHashtags.length > 0 || currentMentions.length > 0 || currentLinks.length > 0) && (
+                <div className="border rounded-lg p-3 bg-muted/30 space-y-3">
+                  {/* Hashtags Preview */}
+                  {currentHashtags.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium mb-2 flex items-center gap-2">
+                        <Hash size={14} />
+                        Hashtags ({currentHashtags.length}):
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {currentHashtags.map((hashtag, index) => (
+                          <span
+                            key={index}
+                            className="inline-flex items-center gap-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-2 py-1 rounded-md text-xs"
+                          >
+                            <Hash size={10} />
+                            {hashtag.slice(1)}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Mentions Preview */}
+                  {currentMentions.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium mb-2 flex items-center gap-2">
+                        <AtSign size={14} />
+                        Mentions ({currentMentions.length}):
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {currentMentions.map((mention, index) => (
+                          <span
+                            key={index}
+                            className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-md text-xs"
+                          >
+                            <AtSign size={10} />
+                            {mention.slice(1)}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Links Preview */}
+                  {currentLinks.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium mb-2 flex items-center gap-2">
+                        <ExternalLink size={14} />
+                        Links ({currentLinks.length}):
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {currentLinks.map((link, index) => (
+                          <a
+                            key={index}
+                            href={link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded-md text-xs hover:underline max-w-[200px] truncate"
+                          >
+                            <ExternalLink size={10} />
+                            {link.replace(/^https?:\/\//, '').split('/')[0]}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -426,118 +539,145 @@ export default function UploadPage() {
               )}
             </div>
 
-            {/* Enhanced Location Section */}
-            <div className="space-y-4">
-              <label className="text-sm font-medium flex items-center gap-2">
-                <MapPin size={16} />
-                Location
-              </label>
-              
-              {/* Location Mode Toggle */}
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant={locationMode === "custom" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setLocationMode("custom")}
-                  className="flex items-center gap-2"
-                >
-                  <Plus size={14} />
-                  Custom Location
-                </Button>
-                <Button
-                  type="button"
-                  variant={locationMode === "search" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setLocationMode("search")}
-                  className="flex items-center gap-2"
-                >
-                  <Search size={14} />
-                  Search Places
-                </Button>
+            {/* Enhanced Multiple Locations Section */}
+            <div className="space-y-4" ref={locationSearchRef}>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium flex items-center gap-2">
+                  <MapPin size={16} />
+                  Locations
+                </label>
+                <span className="text-xs text-muted-foreground">
+                  {formData.places.length} selected
+                </span>
               </div>
 
-              {/* Custom Location Input */}
-              {locationMode === "custom" && (
-                <Input
-                  placeholder="Enter custom location (e.g., Hidden Beach, Mexico)"
-                  value={formData.location}
-                  onChange={(e) => handleCustomLocationChange(e.target.value)}
-                />
-              )}
-
-              {/* Search Location Input */}
-              {locationMode === "search" && (
+              {/* Selected Places Preview */}
+              {formData.places.length > 0 && (
                 <div className="space-y-2">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                    <Input
-                      placeholder="Search popular destinations..."
-                      value={locationSearch}
-                      onChange={(e) => {
-                        setLocationSearch(e.target.value);
-                        setShowLocationSuggestions(true);
-                      }}
-                      onFocus={() => setShowLocationSuggestions(true)}
-                      className="pl-10"
-                    />
+                  <div className="flex flex-wrap gap-2">
+                    {formData.places.map((place) => (
+                      <Badge
+                        key={place._id}
+                        variant="secondary"
+                        className="px-3 py-1.5 text-sm flex items-center gap-2 bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800"
+                      >
+                        <MapPin size={12} />
+                        <span className="max-w-[200px] truncate" title={formatLocationDisplay(place)}>
+                          {formatLocationDisplay(place)}
+                        </span>
+                        <button
+                          onClick={() => handleRemovePlace(place._id)}
+                          className="ml-1 text-red-500 hover:text-red-700 flex-shrink-0"
+                        >
+                          <X size={12} />
+                        </button>
+                      </Badge>
+                    ))}
                   </div>
-
-                  {/* Location Suggestions */}
-                  {showLocationSuggestions && locationSearch && (
-                    <div className="border rounded-lg bg-background shadow-lg max-h-60 overflow-y-auto">
-                      {filteredLocations.length > 0 ? (
-                        filteredLocations.map((location, index) => (
-                          <div
-                            key={index}
-                            className="p-3 hover:bg-muted cursor-pointer border-b last:border-b-0 transition-colors"
-                            onClick={() => handleLocationSelect(location)}
-                          >
-                            <div className="flex items-center gap-3">
-                              <MapPin size={14} className="text-muted-foreground" />
-                              <span className="text-sm">{location}</span>
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="p-3 text-sm text-muted-foreground text-center">
-                          No locations found. Try a different search or use custom location.
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Popular Locations */}
-                  {showLocationSuggestions && !locationSearch && (
-                    <div className="border rounded-lg bg-muted/30 p-4">
-                      <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
-                        <MapPin size={14} />
-                        Popular Destinations
-                      </h4>
-                      <div className="flex flex-wrap gap-2">
-                        {sampleLocations.slice(0, 8).map((location, index) => (
-                          <Badge
-                            key={index}
-                            variant="outline"
-                            className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 transition-colors"
-                            onClick={() => handleLocationSelect(location)}
-                          >
-                            {location}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Video will be linked to these {formData.places.length} verified places
+                  </p>
                 </div>
               )}
 
-              {/* Selected Location Preview */}
-              {formData.location && (
-                <div className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg">
-                  <MapPin size={14} className="text-green-600" />
-                  <span className="text-sm text-green-800 dark:text-green-200 font-medium">
-                    {formData.location}
-                  </span>
+              {/* Location Search */}
+              <div className="space-y-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                  <Input
+                    placeholder="Search and add places from our database..."
+                    value={locationSearch}
+                    onChange={(e) => {
+                      setLocationSearch(e.target.value);
+                      setShowLocationSuggestions(true);
+                    }}
+                    onFocus={() => setShowLocationSuggestions(true)}
+                    className="pl-10"
+                  />
+                  {searchLoading && (
+                    <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+                  )}
+                </div>
+
+                {/* Location Suggestions from Database */}
+                {showLocationSuggestions && locationSearch && (
+                  <div className="border rounded-lg bg-background shadow-lg max-h-60 overflow-y-auto">
+                    {searchLoading ? (
+                      <div className="p-4 text-center text-sm text-muted-foreground">
+                        <Loader2 className="h-4 w-4 animate-spin mx-auto mb-2" />
+                        Searching places...
+                      </div>
+                    ) : searchError ? (
+                      <div className="p-3 text-sm text-red-600 text-center">
+                        Error searching places. Please try again.
+                      </div>
+                    ) : searchResults.length > 0 ? (
+                      searchResults.map((place) => (
+                        <div
+                          key={place._id}
+                          className={`p-3 hover:bg-muted cursor-pointer border-b last:border-b-0 transition-colors ${
+                            formData.places.some(p => p._id === place._id) ? 'bg-blue-50' : ''
+                          }`}
+                          onClick={() => handleAddPlace(place)}
+                        >
+                          <div className="flex items-center gap-3">
+                            <MapPin size={14} className="text-muted-foreground" />
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-medium truncate">{place.name}</div>
+                              <div className="text-xs text-muted-foreground truncate">
+                                {place.address?.formatted || 
+                                 (place.address?.city && place.address?.country 
+                                  ? `${place.address.city}, ${place.address.country}`
+                                  : place.address?.city || place.address?.country || 'Location details unavailable'
+                                 )}
+                              </div>
+                            </div>
+                            <Badge variant="outline" className="text-xs capitalize flex-shrink-0">
+                              {place.type}
+                            </Badge>
+                            {formData.places.some(p => p._id === place._id) && (
+                              <Badge variant="default" className="text-xs bg-green-500 flex-shrink-0">
+                                Added
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    ) : locationSearch.length >= 2 ? (
+                      <div className="p-3 text-sm text-muted-foreground text-center">
+                        No places found. Try a different search.
+                      </div>
+                    ) : (
+                      <div className="p-3 text-sm text-muted-foreground text-center">
+                        Type at least 2 characters to search...
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Search Tips */}
+                {showLocationSuggestions && !locationSearch && (
+                  <div className="border rounded-lg bg-muted/30 p-4">
+                    <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
+                      <Search size={14} />
+                      Search Tips
+                    </h4>
+                    <ul className="text-xs space-y-1 text-muted-foreground">
+                      <li>• Search by place name, city, or country</li>
+                      <li>• Type at least 2 characters to see results</li>
+                      <li>• Add multiple locations featured in your video</li>
+                      <li>• Videos linked to places get better discovery</li>
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {formData.places.length === 0 && (
+                <div className="text-center py-4 border-2 border-dashed border-muted-foreground/20 rounded-lg">
+                  <MapPin size={24} className="mx-auto mb-2 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">
+                    Add locations featured in your video for better discovery
+                  </p>
                 </div>
               )}
             </div>
@@ -557,7 +697,7 @@ export default function UploadPage() {
           {status === "success" && (
             <Alert className="bg-green-50 border-green-300">
               <AlertDescription>
-                ✅ Video uploaded successfully!
+                ✅ Video uploaded successfully! {formData.places.length > 0 && `Linked to ${formData.places.length} places.`}
               </AlertDescription>
             </Alert>
           )}
@@ -578,12 +718,12 @@ export default function UploadPage() {
                   title: "", 
                   description: "", 
                   categories: [], 
-                  location: "",
+                  places: [],
                   duration: 0 
                 });
                 setVideoFile(null);
-                setLocationMode("custom");
                 setLocationSearch("");
+                clearResults();
               }}
               disabled={uploading}
             >
