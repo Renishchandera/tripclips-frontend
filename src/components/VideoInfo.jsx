@@ -20,8 +20,9 @@ import LikeButton from "./LikeButton";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import SaveButton from "./SaveButton";
-import {getCategoryIcon} from "../utils/categoryUtils";
+import { getCategoryIcon } from "../utils/categoryUtils";
 import { useAppSelector } from "./hooks/redux";
+import VideoPlaces from "./VideoPlaces";
 
 dayjs.extend(relativeTime);
 
@@ -44,7 +45,7 @@ export default function VideoInfo({ video, ...props }) {
   const [showShareOptions, setShowShareOptions] = useState(false);
   const shareContainerRef = useRef(null);
   const timeoutRef = useRef(null);
-  const {user} = useAppSelector((state) => state.auth);
+  const { user } = useAppSelector((state) => state.auth);
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -161,7 +162,6 @@ export default function VideoInfo({ video, ...props }) {
       icon: '📧'
     }
   ];
-
   return (
     <section
       className="bg-card/60 dark:bg-card/70 border border-border rounded-xl p-5 space-y-4 relative"
@@ -174,15 +174,11 @@ export default function VideoInfo({ video, ...props }) {
 
       {/* Meta row */}
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <div className="flex items-center gap-2">
+        {/* <div className="flex items-center gap-2">
           <MapPin size={14} />
           <span>{video.location}</span>
         </div>
-        <Dot size={10} className="opacity-60" />\
-        <span>{video?.places?.map((place)=>{
-          return <span>{place?.name}</span>
-        })}</span>
-        <Dot size={10} className="opacity-60" />
+        <Dot size={10} className="opacity-60" /> */}
 
         <div className="flex items-center gap-2">
           <span className="font-medium">
@@ -192,25 +188,27 @@ export default function VideoInfo({ video, ...props }) {
           <span>{dayjs(video?.createdAt).fromNow()}</span>
         </div>
 
-       <div className="ml-2 flex flex-wrap gap-1.5">
-  {
-    video?.categories?.map((category, index) => {
-      return (
-        <span 
-          key={index}
-          className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 font-medium"
-        >
-          <span className="text-[10px]">{getCategoryIcon(category)}</span>
-          {category}
-        </span>
-      );
-    })
-  }
-</div>
+        <div className="ml-2 flex flex-wrap gap-1.5">
+          {
+            video?.categories?.map((category, index) => {
+              return (
+                <span
+                  key={index}
+                  className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 font-medium"
+                >
+                  <span className="text-[10px]">{getCategoryIcon(category)}</span>
+                  {category}
+                </span>
+              );
+            })
+          }
+        </div>
+
       </div>
 
+      {video.places.length > 0 ? <hr className="border-border" /> : ''}
+        <VideoPlaces places={video.places}/>
       <hr className="border-border" />
-
       {/* Actions (like, share, save) */}
       <div className="flex items-center justify-start gap-4">
         <LikeButton likedByUser={video?.likedByUser} initialLikesCount={video?.likesCount} videoId={video?._id} />
@@ -276,33 +274,33 @@ export default function VideoInfo({ video, ...props }) {
           </div>
         </NavLink>
 
-        { user?._id != video?.uploadedBy?._id ?
-            <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser} isCurrentUser={false} />
-          : 
-            
-    <div className="flex items-center gap-2">
-      <Button 
-        variant="outline" 
-        size="sm"
-        className="flex items-center gap-2 border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900/30"
-        onClick={() => window.location.href = `/studio/videos/${video._id}/analytics`}
-      >
-       
-        Analytics
-         <BarChart/>
-      </Button>
-      <Button 
-        variant="outline" 
-        size="sm"
-        className="flex items-center gap-2 border-green-200 text-green-700 hover:bg-green-50 dark:border-green-800 dark:text-green-300 dark:hover:bg-green-900/30"
-        onClick={() => window.location.href = `/studio/videos/${video._id}/edit`}
-      >
-        
-        Edit
-        <Edit2Icon/>
-      </Button>
-    </div>
-          }
+        {user?._id != video?.uploadedBy?._id ?
+          <SubscribeButton channelId={video?.uploadedBy?._id} initialSubscribed={video?.subscribedByUser} isCurrentUser={false} />
+          :
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900/30"
+              onClick={() => window.location.href = `/studio/videos/${video._id}/analytics`}
+            >
+
+              Analytics
+              <BarChart />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 border-green-200 text-green-700 hover:bg-green-50 dark:border-green-800 dark:text-green-300 dark:hover:bg-green-900/30"
+              onClick={() => window.location.href = `/studio/videos/${video._id}/edit`}
+            >
+
+              Edit
+              <Edit2Icon />
+            </Button>
+          </div>
+        }
       </div>
 
       <VideoDescription description={video?.description} />

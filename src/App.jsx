@@ -8,6 +8,7 @@ import { Toaster } from 'sonner';
 import NavigationProgress from './components/navigation/NavigationProcess';
 import PageTransition from './components/navigation/PageTransition';
 import { useCallback, useState, useEffect } from 'react';
+import ScrollToTop from './components/navigation/ScrollToTop';
 
 function App() {
   const location = useLocation();
@@ -38,6 +39,7 @@ function App() {
   return (
     <div className="tcd-app bg-background text-primary flex flex-col h-screen">
       <NavigationProgress />
+      {/* TODO: Fix the scrolling preserved between pages problem */}
       <Toaster
         position="bottom-right"
         richColors
