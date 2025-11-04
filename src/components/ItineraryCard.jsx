@@ -1,3 +1,4 @@
+// components/ItineraryCard.jsx
 import { Card, CardContent, CardHeader } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -13,7 +14,7 @@ import { toast } from "sonner";
 import api from "../components/utils/axiosInstance";
 import { Link } from "react-router";
 
-export default function ItineraryCard({ itinerary, totalDays, totalActivities, onDelete }) {
+export default function ItineraryCard({ itinerary, totalDays, totalActivities, totalBudget, onDelete }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const isUpcoming = new Date(itinerary.startDate) > new Date();
   const isCurrent = new Date(itinerary.startDate) <= new Date() && new Date(itinerary.endDate) >= new Date();
@@ -23,10 +24,38 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities, o
     day: 'numeric'
   });
 
+  // FIX: Properly extract destination names from the new schema
+  const getDestinationNames = () => {
+    if (!itinerary.destinations || itinerary.destinations.length === 0) {
+      return [];
+    }
+    return itinerary.destinations.map(dest => 
+      dest.customDestination || dest.place?.name
+    ).filter(Boolean);
+  };
+
+  const getPrimaryDestination = () => {
+    const destinations = getDestinationNames();
+    return destinations.length > 0 ? destinations[0] : null;
+  };
+
   const getStatusBadge = () => {
     if (isCurrent) return <Badge className="bg-green-500 text-white text-xs px-2 py-1">Live</Badge>;
     if (isUpcoming) return <Badge className="bg-blue-500 text-white text-xs px-2 py-1">Upcoming</Badge>;
     return <Badge variant="outline" className="text-xs px-2 py-1">Completed</Badge>;
+  };
+
+  const getStatusBadgeFromStatus = () => {
+    const statusConfig = {
+      planning: { label: 'Planning', className: 'bg-gray-500 text-white' },
+      upcoming: { label: 'Upcoming', className: 'bg-blue-500 text-white' },
+      'in-progress': { label: 'Live', className: 'bg-green-500 text-white' },
+      completed: { label: 'Completed', className: 'bg-gray-200 text-gray-800' },
+      cancelled: { label: 'Cancelled', className: 'bg-red-500 text-white' }
+    };
+    
+    const config = statusConfig[itinerary.status] || statusConfig.planning;
+    return <Badge className={`text-xs px-2 py-1 ${config.className}`}>{config.label}</Badge>;
   };
 
   const getVisibilityBadge = () => {
@@ -61,6 +90,14 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities, o
     }
   };
 
+  const getBudgetAmount = () => {
+    return totalBudget || itinerary.budget?.totalEstimated || itinerary.totalEstimatedBudget || 0;
+  };
+
+  const getActualSpent = () => {
+    return itinerary.budget?.totalActual || itinerary.totalActualSpent || 0;
+  };
+
   return (
     <Link to={`/itineraries/${itinerary._id}`} className="block h-full">
       <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 h-full flex flex-col group border-border/50 hover:border-border/80">
@@ -68,7 +105,7 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities, o
         <CardHeader className="pb-2 px-4 pt-3 relative">
           <div className="flex justify-between items-start mb-2">
             <div className="flex gap-1">
-              {getStatusBadge()}
+              {getStatusBadgeFromStatus()}
               {getVisibilityBadge()}
             </div>
             <DropdownMenu>
@@ -105,11 +142,13 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities, o
           <h3 className="font-semibold text-base leading-tight line-clamp-2 group-hover:text-primary transition-colors">
             {itinerary.title}
           </h3>
-          {itinerary.destinations?.length > 0 && (
+          
+          {/* FIX: Proper destination display */}
+          {getPrimaryDestination() && (
             <p className="text-xs text-muted-foreground line-clamp-1 flex items-center gap-1 mt-1">
               <MapPin className="h-3 w-3 flex-shrink-0" />
-              {itinerary.destinations[0]}
-              {itinerary.destinations.length > 1 && ` +${itinerary.destinations.length - 1}`}
+              {getPrimaryDestination()}
+              {getDestinationNames().length > 1 && ` +${getDestinationNames().length - 1}`}
             </p>
           )}
         </CardHeader>
@@ -148,23 +187,23 @@ export default function ItineraryCard({ itinerary, totalDays, totalActivities, o
           </div>
 
           {/* Budget (if exists) */}
-          {itinerary.totalEstimatedBudget && (
+          {getBudgetAmount() > 0 && (
             <div className="px-2 py-1.5 bg-amber-50 dark:bg-amber-950/30 rounded border border-amber-200 dark:border-amber-800">
               <div className="flex justify-between items-center text-xs">
                 <span className="font-medium text-amber-700 dark:text-amber-300">Budget</span>
                 <span className="font-semibold text-amber-800 dark:text-amber-200">
-                  ${itinerary.totalEstimatedBudget}
+                  ${getBudgetAmount().toLocaleString()}
                 </span>
               </div>
-              {itinerary.totalActualSpent && (
+              {getActualSpent() > 0 && (
                 <div className="flex justify-between items-center text-[10px] mt-0.5">
                   <span className="text-amber-600 dark:text-amber-400">Spent</span>
                   <span className={`font-medium ${
-                    itinerary.totalActualSpent > itinerary.totalEstimatedBudget 
+                    getActualSpent() > getBudgetAmount() 
                       ? 'text-red-600 dark:text-red-400' 
                       : 'text-amber-600 dark:text-amber-400'
                   }`}>
-                    ${itinerary.totalActualSpent}
+                    ${getActualSpent().toLocaleString()}
                   </span>
                 </div>
               )}

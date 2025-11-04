@@ -15,7 +15,7 @@ export default function PackingList({ packingList, itineraryId, onUpdate }) {
   const [isAdding, setIsAdding] = useState(false);
   const [newItem, setNewItem] = useState({
     item: "",
-    category: "Clothing",
+    category: "clothing",
     quantity: 1
   });
 
@@ -31,7 +31,7 @@ export default function PackingList({ packingList, itineraryId, onUpdate }) {
         newItem
       );
       onUpdate();
-      setNewItem({ item: "", category: "Clothing", quantity: 1 });
+      setNewItem({ item: "", category: "clothing", quantity: 1 });
       setIsAdding(false);
       toast.success("Item added to packing list");
     } catch (error) {
@@ -128,7 +128,7 @@ export default function PackingList({ packingList, itineraryId, onUpdate }) {
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map(category => (
-                      <SelectItem key={category} value={category}>{category}</SelectItem>
+                      <SelectItem key={category} value={category.toLocaleLowerCase()}>{category}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

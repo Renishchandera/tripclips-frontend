@@ -13,7 +13,7 @@ import api from "../../components/utils/axiosInstance";
 export default function ItinerariesPage() {
   const [openModal, setOpenModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("all"); // "all", "upcoming", "current", "past"
+  const [activeTab, setActiveTab] = useState("all"); // "all", "planning", "upcoming", "in-progress", "completed"
   const [filterDate, setFilterDate] = useState("all");
   const [filterDestination, setFilterDestination] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
@@ -23,14 +23,18 @@ export default function ItinerariesPage() {
 
   // Get unique destinations for filtering
   const allDestinations = [...new Set(
-    itinerariesData.flatMap(itinerary => itinerary.destinations || [])
-  )].filter(Boolean).sort();
+    itinerariesData.flatMap(itinerary =>
+      itinerary.destinations?.map(dest =>
+        dest.customDestination || dest.place?.name
+      ).filter(Boolean) || []
+    )
+  )].sort();
 
   // Fetch itineraries from API
   const fetchItineraries = async () => {
     try {
       setIsLoading(true);
-      const response = await api.get('/itineraries?populate=days');
+      const response = await api.get('/itineraries');
       setItinerariesData(response.data.itineraries || []);
     } catch (error) {
       console.error('Error fetching itineraries:', error);
@@ -52,16 +56,10 @@ export default function ItinerariesPage() {
 
   // Helper functions
   const calculateTotalDays = (itinerary) => {
-    if (!itinerary.days || itinerary.days.length === 0) {
-      if (itinerary.startDate && itinerary.endDate) {
-        const start = new Date(itinerary.startDate);
-        const end = new Date(itinerary.endDate);
-        const timeDiff = end.getTime() - start.getTime();
-        return Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
-      }
-      return 0;
+    if (itinerary.days && itinerary.days.length > 0) {
+      return itinerary.days.length;
     }
-    return itinerary.days.length;
+    return itinerary.duration || 0;
   };
 
   const calculateTotalActivities = (itinerary) => {
@@ -69,6 +67,10 @@ export default function ItinerariesPage() {
     return itinerary.days.reduce((total, day) => {
       return total + (day.activities ? day.activities.length : 0);
     }, 0);
+  };
+
+  const getTotalBudget = (itinerary) => {
+    return itinerary.budget?.totalEstimated || itinerary.totalEstimatedBudget || 0;
   };
 
   // Date filter helpers
@@ -93,29 +95,28 @@ export default function ItinerariesPage() {
     return targetDate.getFullYear() === now.getFullYear();
   };
 
-  // Main filtering logic - combines tab and filters
+  // Main filtering logic
   const filteredItineraries = itinerariesData.filter((itinerary) => {
     const now = new Date();
     const startDate = new Date(itinerary.startDate);
     const endDate = new Date(itinerary.endDate);
 
     // Tab-based filtering (status)
-    const matchesTab = activeTab === "all" ||
-      (activeTab === "upcoming" && startDate > now) ||
-      (activeTab === "current" && startDate <= now && endDate >= now) ||
-      (activeTab === "past" && endDate < now);
+    const matchesTab = activeTab === "all" || itinerary.status === activeTab;
 
     // Search filter
     const matchesSearch = searchQuery === "" ||
       itinerary.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (itinerary.description && itinerary.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (itinerary.destinations && itinerary.destinations.some(dest =>
-        dest.toLowerCase().includes(searchQuery.toLowerCase())
+        (dest.customDestination || dest.place?.name || '').toLowerCase().includes(searchQuery.toLowerCase())
       ));
 
     // Destination filter
     const matchesDestination = filterDestination === "all" ||
-      (itinerary.destinations && itinerary.destinations.includes(filterDestination));
+      (itinerary.destinations && itinerary.destinations.some(dest =>
+        (dest.customDestination || dest.place?.name) === filterDestination
+      ));
 
     // Date filter
     const matchesDate = filterDate === "all" ||
@@ -130,13 +131,10 @@ export default function ItinerariesPage() {
   const now = new Date();
   const stats = {
     all: itinerariesData.length,
-    upcoming: itinerariesData.filter(it => new Date(it.startDate) > now).length,
-    current: itinerariesData.filter(it => {
-      const start = new Date(it.startDate);
-      const end = new Date(it.endDate);
-      return start <= now && end >= now;
-    }).length,
-    past: itinerariesData.filter(it => new Date(it.endDate) < now).length
+    planning: itinerariesData.filter(it => it.status === 'planning').length,
+    upcoming: itinerariesData.filter(it => it.status === 'upcoming').length,
+    'in-progress': itinerariesData.filter(it => it.status === 'in-progress').length,
+    completed: itinerariesData.filter(it => it.status === 'completed').length
   };
 
   const handleItineraryCreated = (newItinerary) => {
@@ -170,7 +168,7 @@ export default function ItinerariesPage() {
               Plan, manage, and relive your travel adventures
             </p>
           </div>
-          
+
           <div className="flex gap-2">
             <div className="relative flex-1 min-w-[280px]">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -189,7 +187,7 @@ export default function ItinerariesPage() {
             >
               <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             </Button>
-            <Button 
+            <Button
               variant="outline"
               onClick={() => setShowFilters(!showFilters)}
               className="gap-2"
@@ -213,18 +211,18 @@ export default function ItinerariesPage() {
         <div className="flex gap-1 p-1 bg-muted rounded-lg w-fit">
           {[
             { id: "all", label: "All", count: stats.all },
+            { id: "planning", label: "Planning", count: stats.planning },
             { id: "upcoming", label: "Upcoming", count: stats.upcoming },
-            { id: "current", label: "Current", count: stats.current },
-            { id: "past", label: "Past", count: stats.past }
+            { id: "in-progress", label: "Current", count: stats['in-progress'] },
+            { id: "completed", label: "Completed", count: stats.completed }
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                activeTab === tab.id
+              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${activeTab === tab.id
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
-              }`}
+                }`}
             >
               {tab.label}
               <Badge variant="secondary" className="h-5 min-w-5 text-xs">
@@ -252,7 +250,7 @@ export default function ItinerariesPage() {
               </Button>
             </div>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Date Filter */}
             <div>
@@ -267,11 +265,10 @@ export default function ItinerariesPage() {
                   <button
                     key={period.id}
                     onClick={() => setFilterDate(period.id)}
-                    className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
-                      filterDate === period.id
+                    className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${filterDate === period.id
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-background border-border hover:bg-muted"
-                    }`}
+                      }`}
                   >
                     {period.label}
                   </button>
@@ -304,8 +301,8 @@ export default function ItinerariesPage() {
           {filterDate !== "all" && (
             <Badge variant="secondary" className="gap-1">
               <Calendar className="h-3 w-3" />
-              {filterDate === "thisMonth" ? "This Month" : 
-               filterDate === "nextMonth" ? "Next Month" : "This Year"}
+              {filterDate === "thisMonth" ? "This Month" :
+                filterDate === "nextMonth" ? "Next Month" : "This Year"}
               <button onClick={() => setFilterDate("all")} className="ml-1 hover:text-destructive">
                 <X className="h-3 w-3" />
               </button>
@@ -351,17 +348,19 @@ export default function ItinerariesPage() {
       ) : filteredItineraries.length ? (
         <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredItineraries.map((itinerary) => (
+            // In your ItinerariesPage.jsx - update the ItineraryCard usage:
             <ItineraryCard
               key={itinerary._id}
               itinerary={itinerary}
               totalDays={calculateTotalDays(itinerary)}
               totalActivities={calculateTotalActivities(itinerary)}
+              totalBudget={getTotalBudget(itinerary)} // Make sure this function exists
               onDelete={handleItineraryDeleted}
             />
           ))}
         </div>
       ) : (
-        <EmptyState 
+        <EmptyState
           activeTab={activeTab}
           hasFilters={hasActiveFilters}
           onClearFilters={clearAllFilters}
@@ -421,19 +420,25 @@ function EmptyState({ activeTab, hasFilters, onClearFilters, onCreateNew }) {
         description: "Start planning your first travel adventure",
         action: <Button onClick={onCreateNew}>Create First Itinerary</Button>
       },
+      planning: {
+        icon: <Calendar className="h-12 w-12 opacity-50" />,
+        title: "No trips in planning",
+        description: "Start planning your next adventure",
+        action: <Button onClick={onCreateNew}>Start Planning</Button>
+      },
       upcoming: {
         icon: <Calendar className="h-12 w-12 opacity-50" />,
         title: "No upcoming trips",
         description: "Plan your next adventure to see it here",
         action: <Button onClick={onCreateNew}>Plan a Trip</Button>
       },
-      current: {
+      'in-progress': {
         icon: <MapPin className="h-12 w-12 opacity-50" />,
         title: "No current trips",
         description: "You're not traveling right now",
         action: null
       },
-      past: {
+      completed: {
         icon: <Users className="h-12 w-12 opacity-50" />,
         title: "No past trips",
         description: "Your travel memories will appear here",
