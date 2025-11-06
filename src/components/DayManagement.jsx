@@ -7,7 +7,7 @@ import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
 import { Calendar } from "./ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { CalendarIcon, Plus, Trash2, GripVertical } from "lucide-react";
+import { CalendarIcon, Plus, Trash2, GripVertical, MapPin } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "../lib/utils";
 import {
@@ -18,6 +18,7 @@ import {
 import api from "./utils/axiosInstance";
 import { toast } from "sonner";
 import ActivityManagement from "./ActivityManagement";
+import { Link } from "react-router";
 
 export default function DayManagement({ days, itineraryId, onUpdate }) {
   const [isAdding, setIsAdding] = useState(false);
@@ -83,6 +84,28 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
     }
   };
 
+  const getDayLocation = (day) => {
+    if (day.location?.place) {
+      return (
+        <Link 
+          to={`/places/${day.location.place._id}`}
+          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors"
+        >
+          <MapPin className="h-3 w-3" />
+          {day.location.place.name}
+        </Link>
+      );
+    } else if (day.location?.customLocation) {
+      return (
+        <div className="flex items-center gap-1 text-sm text-muted-foreground">
+          <MapPin className="h-3 w-3" />
+          {day.location.customLocation}
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -98,7 +121,7 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
       </div>
 
       {isAdding && (
-        <Card>
+        <Card className="border-2 border-dashed">
           <CardContent className="pt-6 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -178,39 +201,48 @@ export default function DayManagement({ days, itineraryId, onUpdate }) {
                       <Card
                         ref={provided.innerRef}
                         {...provided.draggableProps}
-                        className="relative"
+                        className="relative hover:shadow-md transition-shadow"
                       >
                         <CardContent className="pt-6">
                           <div className="flex items-start gap-4">
-                            <div {...provided.dragHandleProps} className="cursor-move p-2 mt-1">
+                            <div {...provided.dragHandleProps} className="cursor-move p-2 mt-1 hover:bg-muted rounded">
                               <GripVertical className="h-5 w-5 text-muted-foreground" />
                             </div>
 
                             <div className="flex-1 space-y-4">
                               <div className="flex items-start justify-between">
-                                <div>
+                                <div className="space-y-1">
                                   <h4 className="font-semibold text-lg">
                                     Day {index + 1}: {day.title || format(new Date(day.date), 'MMMM do')}
                                   </h4>
                                   <p className="text-sm text-muted-foreground">
                                     {format(new Date(day.date), 'EEEE, MMMM do, yyyy')}
                                   </p>
+                                  {getDayLocation(day)}
                                 </div>
                                 <Button
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => deleteDay(day._id)}
-                                  className="shrink-0"
+                                  className="shrink-0 hover:bg-destructive/10 hover:text-destructive"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </Button>
                               </div>
 
                               {day.notes && (
-                                <div className="bg-muted/50 p-3 rounded-lg">
+                                <div className="bg-muted/50 p-3 rounded-lg border">
                                   <p className="text-sm">{day.notes}</p>
                                 </div>
                               )}
+
+                              {/* Day Summary */}
+                              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                                <span>{day.activities?.length || 0} activities</span>
+                                {day.estimatedBudget > 0 && (
+                                  <span>${day.estimatedBudget} estimated</span>
+                                )}
+                              </div>
 
                               <ActivityManagement
                                 activities={day.activities || []}

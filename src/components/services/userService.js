@@ -131,5 +131,18 @@ export const userService = {
             }
         });
         return response.data;
+    },
+
+    //Users Search Auto Complete
+  async searchUsersAutoComplete(query, limit = 10) {
+    try {
+      const response = await api.get('/users/search/autocomplete', {
+        params: { query, limit }
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error searching users for autocomplete:', error);
+      throw error;
     }
+  },
 };
