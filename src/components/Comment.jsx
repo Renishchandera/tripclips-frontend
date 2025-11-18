@@ -143,7 +143,7 @@ export default function Comment({ commentData, currentUser, onEdit, onDelete, on
           {/* Actions */}
           <div className="flex items-center gap-4">
             {/* Like Button */}
-            <button
+            {/* <button
               onClick={handleLike}
               className={`flex items-center gap-1 text-xs transition-colors ${
                 isLiked 
@@ -156,7 +156,7 @@ export default function Comment({ commentData, currentUser, onEdit, onDelete, on
                 className={isLiked ? 'fill-current' : ''} 
               />
               <span>{likesCount || 0}</span>
-            </button>
+            </button> */}
           </div>
         </div>
 

@@ -245,7 +245,7 @@ export default function AccountInfo() {
         </Card>
 
         {/* Channel Performance */}
-        <Card className="border-2 border-muted/50">
+        {/* <Card className="border-2 border-muted/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
@@ -283,7 +283,7 @@ export default function AccountInfo() {
               </div>
             </div>
           </CardContent>
-        </Card>
+        </Card> */}
 
         {/* Quick Actions */}
         <Card className="border-2 border-muted/50">
@@ -303,14 +303,14 @@ export default function AccountInfo() {
                 <Video className="h-5 w-5" />
                 <span>Upload Video</span>
               </Button> */}
-              <Button 
+              {/* <Button 
                 variant="outline" 
                 className="h-16 flex flex-col items-center justify-center gap-2"
                 onClick={handleAnalyticsClick}
               >
                 <BarChart3 className="h-5 w-5" />
                 <span>Analytics</span>
-              </Button>
+              </Button> */}
               <Button 
                 variant="outline" 
                 className="h-16 flex flex-col items-center justify-center gap-2"
