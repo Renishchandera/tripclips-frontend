@@ -145,6 +145,14 @@ export const placeService = {
       ) 
       return response.data;
     }
+  },
+
+  async updatePlace(id, updatePayload){
+    if(id){
+      const response = await axiosInstance.put(`/places/${id}`, updatePayload)
+
+      return response;
+    }
   }
 
 };

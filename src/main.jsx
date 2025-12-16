@@ -39,6 +39,7 @@ import AdminSettings from './components/admin/AdminSettings';
 import AdminModeration from './components/admin/AdminModeration';
 import ComingSoonLanding from './components/pages/ComingSoonLanding';
 import CreatePlacePage from './components/pages/CreatePlacePage';
+import EditPlacePage from './components/pages/EditPlacePage';
 
 const router = createBrowserRouter([
   {
@@ -89,7 +90,9 @@ const router = createBrowserRouter([
           // {index: true, Component: ExlorePlacesPage},
           { index: true, Component: ExplorePlacesPage },
           { path: ":placeId", Component: PlacePage },
-          { path: "create", element: <AdminRoute><CreatePlacePage/></AdminRoute>}
+          { path: "create", element: <AdminRoute><CreatePlacePage/></AdminRoute>},
+          { path: "edit", element: <AdminRoute><EditPlacePage/></AdminRoute>},
+          { path: "edit/:id", element: <AdminRoute><EditPlacePage/></AdminRoute>},
         ],
         errorElement: <ErrorPage />
 

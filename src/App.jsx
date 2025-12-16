@@ -56,9 +56,10 @@ function App() {
           className={`flex-1 overflow-y-auto p-1 lg:p-4  ${MainContentStyles["tcdAppMainContent"]}`}
         >
           {/* Key prop ensures PageTransition only triggers on route changes */}
-          <PageTransition key={location.pathname}>
+          {/* TODO: */}
+          {/* <PageTransition key={location.pathname}> */}
             <Outlet />
-          </PageTransition>
+          {/* </PageTransition> */}
         </section>
       </div>
     </div>

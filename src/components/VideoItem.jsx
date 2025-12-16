@@ -100,7 +100,7 @@ export default function VideoItem({ video }) {
           {video?.uploadedBy && (
             <Link to={`/trail/${video.uploadedBy._id}`}>
               <p className="text-sm text-muted-foreground hover:text-foreground transition-colors line-clamp-1">
-                {video.uploadedBy.username}
+                {video.uploadedBy.displayName || video.uploadedBy.username}
               </p>
             </Link>
           )}
