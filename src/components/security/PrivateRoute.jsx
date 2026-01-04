@@ -12,7 +12,7 @@ export default function PrivateRoute({ children }) {
 
   useEffect(() => {
     // Only verify auth if we have a token but no user data
-    console.log(localStorage.getItem('token'), user)
+   //console.log(localStorage.getItem('token'), user)
     if (!user) {
       dispatch(verifyAuth());
     }

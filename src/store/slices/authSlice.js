@@ -6,25 +6,20 @@ export const verifyAuth = createAsyncThunk(
   'auth/verifyAuth',
   async (_, { rejectWithValue }) => {
     try {
-      //TODO: Use cookies instead of the local storage
-      const token = localStorage.getItem('token');
-
-      if (!token) {
-        return rejectWithValue('No token found');
-      }
-
+      //TODO: DONE Use cookies instead of the local storage
+      //const token = localStorage.getItem('token');
       const response = await api.get('users/profile');
 
       // if (!response.ok) {
       //   throw new Error('Token verification failed');
       // }
 
-      const userData = await response.data;
+      const userData = await response.data.user;
       console.log(userData);
       return userData;
     } catch (error) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('userData');
+      // localStorage.removeItem('token');
+      // localStorage.removeItem('userData');
       return rejectWithValue(error.message);
     }
   }
@@ -35,7 +30,6 @@ export const loginUser = createAsyncThunk(
   'auth/login',
   async ({ email, password }, { rejectWithValue }) => {
     try {
-      console.log(localStorage.getItem("token"));
       console.log(email, password);
       const response = await api.post("/auth/login", { email, password })
 
@@ -45,8 +39,9 @@ export const loginUser = createAsyncThunk(
       // }
 
       const data = await response.data;
-      //Add COOKIEES 
-      localStorage.setItem('token', data.token);
+      //TODO: DONE!! Add COOKIEES 
+      //now no need to store cookies manually in localstorage
+      //localStorage.setItem('token', data.token);
       console.log(data);
       return data;
     } catch (error) {
@@ -66,8 +61,6 @@ export const logoutUser = createAsyncThunk(
       console.error('Logout API call failed:', error);
     } finally {
       // Always clear local storage || COOKIESS
-      localStorage.removeItem('token');
-      localStorage.removeItem('userData');
     }
   }
 );
@@ -76,7 +69,7 @@ const authSlice = createSlice({
   name: 'auth',
   initialState: {
     user: null,
-    token: localStorage.getItem('token'),
+   // token: localStorage.getItem('token'),
     isAuthenticated: false,
     isLoading: true,        // For initial auth verification
     isLoggingIn: false,     // Specifically for login process
@@ -91,7 +84,7 @@ const authSlice = createSlice({
       state.token = action.payload.token;
       state.isAuthenticated = true;
       //cookkiees
-      localStorage.setItem('token', action.payload.token);
+    //  localStorage.setItem('token', action.payload.token);
     },
     // 🔥 ADD: New reducer for updating user data only
     // 🔥 MAKE SURE THIS REDUCER WORKS PROPERLY
@@ -106,7 +99,7 @@ const authSlice = createSlice({
           state.user = { ...state.user, ...action.payload };
         }
         // Update localStorage to persist changes
-        localStorage.setItem('userData', JSON.stringify(state.user));
+        // localStorage.setItem('userData', JSON.stringify(state.user));
       }
     },
   },
@@ -121,7 +114,7 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.user = action.payload;
         state.isAuthenticated = true;
-        localStorage.setItem('userData', JSON.stringify(action.payload));
+        // localStorage.setItem('userData', JSON.stringify(action.payload));
       })
       .addCase(verifyAuth.rejected, (state, action) => {
         state.isLoading = false;
@@ -142,7 +135,7 @@ const authSlice = createSlice({
         state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
-        localStorage.setItem('userData', JSON.stringify(action.payload.user));
+        // localStorage.setItem('userData', JSON.stringify(action.payload.user));
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
